@@ -17,7 +17,9 @@
 - เฉลยบอกว่าข้อที่ถูกถูกเพราะอะไร ตัวเลือกที่เลือกผิดเพราะอะไร และยกประโยคหลักฐานจากบท
 - หน้ารวมเทคนิคทำข้อสอบ
 - พาร์ทฟังใช้เสียงอ่าน (Web Speech API) เลือกเสียงและความเร็วได้
-- เก็บประวัติและกราฟคะแนนไว้ในเบราว์เซอร์ (localStorage)
+- หน้าแรกเป็นทรงกลมคำสำคัญ 3 มิติ → กรอกชื่อ → เลือกโหมดทีละขั้น
+- ตารางอันดับรวมทุกคน (เก็บคะแนนใน Google Sheets ของเจ้าของเว็บ ดู `SETUP-LEADERBOARD.md`)
+- เก็บประวัติและกราฟคะแนนส่วนตัวไว้ในเบราว์เซอร์ (localStorage)
 
 ## โครงสร้าง
 ```
@@ -25,8 +27,10 @@ index.html        หน้าเว็บทั้งหมด (HTML/CSS/JS ไ
 bank.js           คลังข้อสอบแบบ script (ทำให้ดับเบิลคลิกเปิด index.html ได้เลย)
 bank.json         คลังข้อสอบที่ build แล้ว
 .nojekyll         ให้ GitHub Pages เสิร์ฟไฟล์ตรง ๆ
+config.js         ลิงก์ตารางอันดับ (Google Apps Script)
+apps-script/Code.gs  โค้ดหลังบ้านของตารางอันดับ
 tools/bank/*.txt  ต้นฉบับข้อสอบ (แก้/เพิ่มข้อที่นี่)
-tools/build_bank.py แปลง .txt → bank.json
+tools/build_bank.py    แปลง .txt → bank.json
 tools/explain.py  สร้างคำอธิบาย "ทำไมถูก/ทำไมผิด" ลงใน bank.json และสร้าง bank.js
 tools/gloss.py    คำแปลศัพท์ที่ใช้ในคำอธิบาย
 ```
@@ -43,7 +47,7 @@ tools/gloss.py    คำแปลศัพท์ที่ใช้ในคำ�
 
 แล้วรัน:
 ```
-python3 tools/build_bank.py && python3 tools/explain.py
+python3 tools/build_bank.py&& python3 tools/explain.py
 ```
 
 ## รันในเครื่อง
