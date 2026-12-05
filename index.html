@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Exit Exam Simulator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* VOICE: calm, encouraging exam-room clarity; a study tool that feels like a real test.
+   IDEA: the OMR answer sheet and the teacher's red pen from the original exam packet.
+   PICTURE: a live bubble sheet of your last attempt (green = right, red = wrong).
+   COLOUR and TYPE: paper white + exam ink blue, red-pen accent; Anuphan headings, IBM Plex Sans Thai body.
+   LAYOUT: one centred column (max 760px) so it works on a phone first. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ee,#121419);--paper:light-dark(#ffffff,#1b1e26);--ink:light-dark(#1a1e29,#eceef3);--mute:light-dark(#5d6372,#a1a7b6);
+--line:light-dark(#dedbd2,#2c303b);--blue:light-dark(#2347c8,#7f9bff);--blueBg:light-dark(#e8edff,#1f2742);
+--red:light-dark(#cf3426,#ff7a6b);--redBg:light-dark(#fde9e6,#3a1f1d);--ok:light-dark(#1d8048,#5fd394);--okBg:light-dark(#e3f5ea,#183326);
+--L:light-dark(#2347c8,#7f9bff);--V:light-dark(#0b7f86,#4fd0d6);--G:light-dark(#c4620f,#ffaa5c);--C:light-dark(#c2255c,#ff7fab);--R:light-dark(#2b7a34,#77d37f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Anuphan,"IBM Plex Sans Thai",sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+.btn{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);padding:10px 16px;font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0f1530)}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--red);border-color:var(--red);background:transparent}
+.muted{color:var(--mute)}
+.small{font-size:13.5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#loading{padding:80px 16px;text-align:center}
+.top{background:var(--paper);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:58px}
+.brand{font-family:Anuphan;font-weight:700;font-size:18px;display:flex;gap:8px;align-items:center;margin-right:auto;background:none;border:0;padding:6px 0}
+.brand i{width:22px;height:22px;border-radius:50%;border:2.5px solid var(--blue);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--red)}
+.tab{background:none;border:0;padding:10px 8px;color:var(--mute);font-weight:600;min-height:44px}
+.tab.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--blue)}
+@media(max-width:420px){.brand span{display:none}.tab{padding:10px 6px}}
+</style>
+<header class="top"><div class="wrap">
+<button class="brand" data-go="home"><i></i><span>Exit Exam</span></button>
+<button class="tab on" data-go="home">หน้าหลัก</button>
+<button class="tab" data-go="tips">เทคนิค</button>
+<button class="tab" data-go="hist">ประวัติ</button>
+</div></header>
+<div id="loading" class="muted">กำลังโหลดคลังข้อสอบ…</div>
+
+<style>
+.hero{padding:26px 0 8px}
+.hero h1{font-size:clamp(30px,7vw,44px)}
+.hero p{margin:8px 0 0;color:var(--mute);max-width:60ch}
+.sheet{margin:20px 0 6px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 16px 14px;box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.sheetHead{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:10px}
+.sheetHead b{font-family:Anuphan;font-size:17px}
+.big{font-family:Anuphan;font-weight:700;font-size:clamp(36px,9vw,56px);line-height:1}
+.bub{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px}
+.bub span{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--line);background:transparent}
+.bub span.k{background:var(--ok);border-color:var(--ok)}
+.bub span.x{background:var(--red);border-color:var(--red)}
+.bub span.s{border-style:dashed}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:13.5px;color:var(--mute)}
+.legend em{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle;font-style:normal}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-family:Anuphan;font-size:22px}
+.stat small{color:var(--mute);font-size:13px}
+.resume{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--blueBg);border:1px solid var(--blue);border-radius:14px;padding:12px 14px;margin-top:16px}
+.cta{display:grid;gap:10px;margin:18px 0 8px}
+.cta .btn.pri{font-size:18px;min-height:58px}
+.cta .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.seg{display:inline-flex;background:var(--paper);border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{min-height:42px;border:0;border-radius:9px;background:transparent;padding:6px 14px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--blue);color:light-dark(#fff,#0f1530)}
+.cta select{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;padding:0 10px;font-size:16px}
+h2.sec{font-size:22px;margin:28px 0 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{text-align:left;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:4px;border-top:5px solid var(--c)}
+.card b{font-family:Anuphan;font-size:18px}
+.card .muted{font-size:14px}
+.extra{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:12px}
+.note{margin:26px 0 40px;font-size:13.5px;color:var(--mute)}
+</style>
+<main id="home" class="wrap hide">
+<section class="hero">
+<h1>ซ้อมสอบ English Exit Exam</h1>
+<p>สุ่มข้อสอบใหม่ทุกครั้งจากคลัง <b id="hCount">–</b> ข้อ (ข้อจากชีทเดิม <span id="hOrig">–</span> ข้อ + ข้อเพิ่มเติม) แบ่ง 5 พาร์ทตามรูปแบบสอบจริง</p>
+<div class="sheet" id="sheet"></div>
+<div id="resume"></div>
+<div class="cta">
+<div class="row"><span class="small muted">โหมดเฉลย</span><div class="seg" id="revSeg"><button data-r="1">เฉลยทันที</button><button data-r="0">เฉลยตอนส่ง</button></div></div>
+<p class="small muted" id="revNote" style="margin:-4px 0 0"></p>
+<button class="btn pri" id="startFull">เริ่มจำลองสอบเต็ม 100 ข้อ</button>
+<div class="row"><label class="small muted" for="tLimit">เวลาสอบ</label>
+<select id="tLimit"><option value="90">90 นาที</option><option value="120" selected>120 นาที</option><option value="150">150 นาที</option><option value="0">ไม่จับเวลา</option></select>
+<span class="small muted">ฟัง 20 · คำศัพท์ 15 · ไวยากรณ์ 15 · บทสนทนา 20 · การอ่าน 30</span></div>
+</div>
+</section>
+<h2 class="sec">ฝึกทีละพาร์ท</h2>
+<div class="cards" id="secCards"></div>
+<h2 class="sec">โหมดอื่น ๆ</h2>
+<div class="extra" id="extraCards"></div>
+<p class="note">ข้อมูลประวัติเก็บไว้ในเบราว์เซอร์เครื่องนี้เท่านั้น · พาร์ทการฟังใช้เสียงอ่านอัตโนมัติของเครื่อง (เปิดเสียงด้วย) · เวลาสอบจริงไม่ได้ระบุในชีท ค่าเริ่มต้น 120 นาทีเป็นค่าประมาณ ปรับได้</p>
+</main>
+
+<style>
+.dlg{position:fixed;inset:0;background:rgba(10,12,18,.55);display:grid;place-items:end center;z-index:50;padding:12px}
+@media(min-width:600px){.dlg{place-items:center}}
+.dlgBox{background:var(--paper);border-radius:18px;padding:18px;width:min(520px,100%);max-height:88vh;overflow:auto}
+.dlgBox h3{font-size:21px;margin-bottom:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);font-weight:600}
+.chip.on{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0f1530)}
+.dlgAct{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+</style>
+<div id="dlg" class="dlg hide" role="dialog" aria-modal="true"><div class="dlgBox" id="dlgBox"></div></div>
+
+<style>
+#exam{padding-bottom:110px}
+.xbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--line)}
+.xrow{display:flex;align-items:center;gap:10px}
+.secTag{font-weight:700;font-size:13.5px;padding:4px 10px;border-radius:999px;color:#fff;background:var(--c);white-space:nowrap}
+.timer{margin-left:auto;font-family:Anuphan;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--red)}
+.prog{height:6px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .25s}
+.qno{font-family:Anuphan;font-weight:700;font-size:15px;color:var(--mute)}
+.passage{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--R);border-radius:14px;margin:14px 0 0}
+.passage summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;min-height:44px}
+.passage summary::after{content:" ▾";color:var(--mute)}
+.passage[open] summary::after{content:" ▴"}
+.passage .txt{padding:0 14px 14px;white-space:pre-line;font-size:15.5px;max-height:45vh;overflow:auto}
+.listen{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--L);border-radius:14px;padding:12px 14px;margin-top:14px}
+.play{width:54px;height:54px;border-radius:50%;border:0;background:var(--L);color:#fff;font-size:20px;display:grid;place-items:center;flex:none}
+.play:disabled{opacity:.4}
+.vset{margin-left:8px;background:none;border:1.5px solid var(--line);border-radius:8px;padding:2px 8px;font-size:13px;min-height:32px;color:var(--mute)}
+.vsel{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-size:15px;margin:4px 0 12px;padding:0 8px}
+.script{width:100%;white-space:pre-line;font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px}
+.qtext{font-size:clamp(18px,4.6vw,21px);font-weight:500;margin:16px 0 14px;white-space:pre-line}
+.blank{display:inline-block;min-width:56px;border-bottom:2px solid var(--ink);margin:0 3px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:54px;font-size:16.5px;line-height:1.45}
+.opt .b{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--mute);display:grid;place-items:center;font-weight:700;font-size:14px;color:var(--mute)}
+.opt.sel{border-color:var(--blue);background:var(--blueBg)}
+.opt.sel .b{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.right{border-color:var(--ok);background:var(--okBg)}
+.opt.right .b{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--redBg)}
+.opt.wrong .b{background:var(--red);border-color:var(--red);color:#fff}
+.opt:disabled{cursor:default;color:inherit}
+.fb{margin-top:12px;border-radius:12px;padding:12px 14px;font-size:15px}
+.fb.ok{background:var(--okBg)}.fb.no{background:var(--redBg)}
+.fb b{font-family:Anuphan}
+.xnav{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);z-index:30;padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+.xnav .wrap{display:flex;gap:8px;align-items:center}
+.xnav .btn{flex:1}
+.xnav .ico{flex:none;width:50px;padding:0}
+.flagOn{color:var(--red);border-color:var(--red)!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.grid button{min-height:40px;border-radius:9px;border:1.5px solid var(--line);background:var(--paper);font-size:13.5px;font-weight:600;position:relative}
+.grid button.a{background:var(--blueBg);border-color:var(--blue)}
+.grid button.cur{outline:2.5px solid var(--ink);outline-offset:1px}
+.grid button.f::after{content:"";position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--red)}
+.grid button.k{background:var(--okBg);border-color:var(--ok)}
+.grid button.x{background:var(--redBg);border-color:var(--red)}
+.gridSec{font-weight:700;font-size:14px;margin:12px 0 6px}
+</style>
+<main id="exam" class="wrap hide">
+<div class="xbar"><div class="xrow"><span class="secTag" id="xSec"></span><span class="qno" id="xNo"></span><span class="timer" id="xTimer"></span></div><div class="prog"><i id="xProg"></i></div></div>
+<div id="xBody"></div>
+</main>
+<nav class="xnav hide" id="xNav"><div class="wrap">
+<button class="btn ico" id="xPrev" aria-label="ข้อก่อนหน้า">‹</button>
+<button class="btn ico" id="xFlag" aria-label="ทำเครื่องหมาย">⚑</button>
+<button class="btn" id="xGrid">ภาพรวม</button>
+<button class="btn pri" id="xNext">ถัดไป ›</button>
+</div></nav>
+
+<style>
+.res{padding:22px 0 40px}
+.scoreCard{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0}
+.scoreTop{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.grade{font-family:Anuphan;font-weight:700;font-size:15px;padding:4px 12px;border-radius:999px}
+.bars{display:grid;gap:10px;margin-top:16px}
+.bar .lbl{display:flex;justify-content:space-between;font-size:14.5px;margin-bottom:4px}
+.bar .tr{height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--c);border-radius:9px}
+.filt{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 10px}
+.rv{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rv .q{white-space:pre-line;font-weight:500;margin:4px 0 8px}
+.rv .ln{font-size:15px;display:flex;gap:6px}
+.rv .ln b{flex:none}
+.rv .ex{font-size:14px;color:var(--mute);margin-top:6px}
+.rv details{margin-top:6px;font-size:14px}
+.rv details div{white-space:pre-line;background:var(--bg);border-radius:10px;padding:8px 10px;margin-top:6px}
+.why{margin-top:8px;border-radius:10px;padding:8px 12px;font-size:14.5px;line-height:1.55}
+.why b{font-family:Anuphan;display:block;margin-bottom:2px}
+.why.ok{background:var(--okBg)}.why.ok b{color:var(--ok)}
+.why.no{background:var(--redBg)}.why.no b{color:var(--red)}
+.fb .why{background:var(--paper)}
+.evi{margin-top:6px;padding-left:10px;border-left:3px solid var(--ok);font-style:italic}
+.oth{margin-top:8px;font-size:14px}.oth summary{cursor:pointer;min-height:36px;color:var(--mute);font-weight:600}.oth div{margin:6px 0;white-space:normal!important;background:none!important;padding:0!important}
+.resAct{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+<main id="result" class="wrap hide"></main>
+
+<style>
+.hist{padding:22px 0 40px}
+.fig{position:relative;height:220px;background:var(--paper);border:1px solid var(--line);border-radius:16px;margin:14px 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;min-height:60px}
+.hrow .pct{font-family:Anuphan;font-weight:700;font-size:22px;width:64px;flex:none;text-align:right;font-variant-numeric:tabular-nums}
+.hrow .meta{flex:1}
+.hrow .meta b{display:block}
+.empty{background:var(--paper);border:1.5px dashed var(--line);border-radius:16px;padding:26px;text-align:center;color:var(--mute);margin-top:14px}
+</style>
+<main id="hist" class="wrap hide"></main>
+<style>
+.tips{padding:22px 0 40px}
+.tnav{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin:12px 0 4px}
+.tnav button{flex:none}
+.tcard{background:var(--paper);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.tcard h3{font-size:19px;margin-bottom:6px}
+.tcard ul{margin:6px 0 0;padding-left:20px}
+.tcard li{margin:4px 0}
+.tcard .ex{background:var(--bg);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14.5px;white-space:pre-line}
+.tipBtn{background:none;border:1.5px dashed var(--line);border-radius:10px;min-height:40px;padding:6px 12px;font-weight:600;color:var(--mute);margin-top:12px}
+.tipBtn:hover{color:var(--ink)}
+</style>
+<main id="tips" class="wrap hide"></main>
+
+<script src="bank.js"></script>
+<script>
+{
+const SEC={L:{n:'การฟัง',e:'Listening',full:20},V:{n:'คำศัพท์',e:'Vocabulary',full:15},G:{n:'ไวยากรณ์',e:'Grammar',full:15},C:{n:'บทสนทนา',e:'Conversation',full:20},R:{n:'การอ่าน',e:'Reading',full:30}};
+const ORDER=['L','V','G','C','R'];
+const KEY='exitexam.v1';
+let BANK=[],PAS={},byId={};
+let st={hist:[],seen:{},wrong:{},cur:null,pref:{reveal:0}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cv=k=>`var(--${k})`;
+function load(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)st=Object.assign(st,v)}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const seenN=id=>st.seen[id]||0;
+const qBlank=s=>esc(s).replace(/_{3,}/g,'<span class="blank"></span>');
+const fmtT=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const fmtD=t=>new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+const TIPS=[
+{k:'strategy',s:'X',t:'วางแผนเวลาทั้งชุด',p:['100 ข้อ ถ้ามี 120 นาที เฉลี่ยข้อละประมาณ 1 นาที แต่ไวยากรณ์/คำศัพท์ควรใช้ไม่เกิน 30–40 วินาที เพื่อเก็บเวลาไว้ให้การอ่าน (30 ข้อ = 30 คะแนน มากที่สุด)','ทำรอบแรกข้อที่มั่นใจก่อน ข้อที่ลังเลให้กด ⚑ ไว้แล้วข้ามไป กลับมาทำทีหลังจากหน้า "ภาพรวม"','ห้ามเว้นว่าง ข้อที่ไม่ตอบนับผิดอยู่แล้ว เดาไว้ยังมีโอกาส 25%','ตัดตัวเลือกที่ผิดแน่ ๆ ทิ้งก่อน เหลือ 2 ตัวโอกาสถูกเพิ่มเป็น 50%','5 นาทีสุดท้าย ไล่ดูภาพรวมว่ามีข้อที่ยังไม่ตอบหรือเปล่า']},
+{k:'L',s:'L',t:'การฟัง (ภาพรวม)',p:['อ่านคำถามและตัวเลือกก่อนกดฟัง จะได้รู้ว่าต้องจับข้อมูลอะไร (เวลา ราคา สถานที่ เหตุผล)','จดตัวเลขทันทีที่ได้ยิน โดยเฉพาะ -teen กับ -ty (fifteen ≠ fifty) เน้นเสียงท้ายใน -teen','ระวังคำตอบล่อ: ตัวเลือกที่ "ได้ยินคำเดียวกัน" มักไม่ใช่คำตอบ ให้ฟังความหมาย','ฟังคำเปลี่ยนใจ เช่น but, actually, instead, changed to — ข้อมูลหลังคำเหล่านี้มักเป็นคำตอบ']},
+{k:'Best response',s:'L',t:'ฟังแล้วเลือกคำตอบที่เหมาะสม',p:['ดูคำแรกของคำถาม: Where → สถานที่, When/What time → เวลา, How long → ระยะเวลา, How often → ความถี่, How far → ระยะทาง, Why → เหตุผล, Who → คน, Whose → เจ้าของ','Did/Have you…? ตอบด้วยกาลที่ตรงกัน','คำเชิญ/ข้อเสนอ (Would you like…?) ตอบ Yes, please / I\'d love to / No, thanks'],ex:'How long have you worked here?  → For three years. (ไม่ใช่ Three years ago.)'},
+{k:'Short dialogue',s:'L',t:'บทสนทนาสั้น',p:['ระบุว่าคำถามถามถึง "ผู้ชาย" หรือ "ผู้หญิง" แล้วโฟกัสคนนั้น','คำถาม What will the man do? คำตอบมักอยู่ในประโยคสุดท้าย (I\'ll…, Let\'s…)','ถ้ามีการคำนวณ (ราคา × จำนวน, ลบคนที่ขาด) ให้จดตัวเลขทุกตัวไว้ก่อน']},
+{k:'Announcement',s:'L',t:'ประกาศ',p:['ประกาศมักมีโครง: ใคร/ที่ไหน → มีอะไรเปลี่ยน → ต้องทำอะไร','จับคำสำคัญ: delayed, cancelled, moved to, gate/platform/floor, not allowed','ตัวเลือกที่ "ตัวเลขสลับหลัก" (305 vs 503) เป็นตัวล่อที่พบบ่อย']},
+{k:'Tricky',s:'L',t:'โจทย์ฟังแบบหลอก (ตีความ)',p:['คำตอบที่ถูกมักใช้คำต่างจากที่ได้ยิน (paraphrase) เช่น pouring → raining heavily, steep → expensive, stepped out → out for a short time','ตัวเลือกที่มีคำซ้ำกับที่ได้ยินตรง ๆ มักเป็นตัวล่อ','ฟังคำเปลี่ยนใจ: actually, but, instead, wait, changed/moved to — ข้อมูลหลังคำนี้คือคำตอบ','คำปฏิเสธซ่อน: hardly, neither, except, unless, nearly (= เกือบแต่ไม่), not as … as','ถามอนุมาน (Where / Who is speaking / What does he mean?) ให้จับคำศัพท์เฉพาะสถานที่/อาชีพ','I\'d love to, but… / I\'m afraid… = ปฏิเสธอ้อม ๆ · I wish I had… / If I\'d known… = สิ่งนั้นไม่ได้เกิดขึ้น','ถ้ามีตัวเลขหลายตัว ให้จดทั้งหมดแล้วคำนวณ (ส่วนลด, หาร, บวกวัน, เด็กฟรี)'],ex:'"I nearly missed the train." → She caught it just in time.'},
+{k:'Short talk',s:'L',t:'การพูดสั้น ๆ',p:['ประโยคแรกมักบอกหัวข้อ (main idea)','สังเกตคำลำดับ First, Then, After that, Finally เพื่อตอบคำถามเรื่องลำดับ']},
+{k:'V',s:'V',t:'คำศัพท์',p:['เติมคำในบทความ: อ่านทั้งประโยคและประโยคถัดไปก่อน แล้วถามว่า "คำไหนเข้ากับความหมาย" ไม่ใช่แค่ไวยากรณ์','Closest in meaning: แทนคำตอบลงในประโยคเดิม ถ้าความหมายไม่เพี้ยนคือถูก','Opposite: ดู prefix — un-, in-, im- (หน้า p/m), il- (หน้า l), ir- (หน้า r), dis-','Word form: ดูตำแหน่ง — หลัง a/the/your/of → คำนาม, หลัง be/very → คุณศัพท์, ขยายกริยา → -ly','-ed = ความรู้สึกของคน (I am bored), -ing = สิ่งที่ทำให้รู้สึก (The film is boring)','Phrasal verbs ที่ออกบ่อย: look after/for/up/into, give up, put off/on/out, run out of, break down/up, turn on/off/down, take off, get over'],ex:'responsible → irresponsible · legal → illegal · possible → impossible'},
+{k:'Prepositions',s:'G',t:'Prepositions (บุพบท)',p:['เวลา: at + เวลา/จุด (at 7am, at night, at the weekend) · on + วัน/วันที่ (on Friday, on 28 Feb, on New Year\'s Day) · in + เดือน/ปี/ศตวรรษ/ช่วงของวัน (in May, in 1984, in the morning)','since + จุดเริ่ม (since 2019) · for + ระยะเวลา (for three weeks) · during + คำนาม · by = ไม่เกิน · until = ต่อเนื่องจนถึง','สถานที่: in = มีขอบเขต (in Bangkok) · on = บนพื้นผิว (on the wall) · at = จุด (at the entrance)','พาหนะ: by bus/car/train (ไม่มี article) แต่ in his car · on foot','สำนวนตามหลังคำ: interested in, good at, afraid of, depend on, responsible for, look forward to']},
+{k:'Adverbs of frequency',s:'G',t:'Adverbs of frequency',p:['always 100% > usually 75% > often 50% > sometimes 25% > seldom/rarely/hardly ever 5% > never 0%','ตำแหน่ง: หน้ากริยาแท้ (I always go) แต่หลัง verb to be (She is always late)','หาคำใบ้ในประโยค: "hate it / not healthy" → seldom/never; "once a year" → almost never; "two or three days a week" → sometimes','ห้ามปฏิเสธซ้อน: don\'t never ✗']},
+{k:'Modal verbs',s:'G',t:'Modal verbs',p:['Modal + V1 เสมอ (ไม่เติม s, ไม่มี to): can speak, should check','can = ทำได้/ขออนุญาต · should = ควร · must = ต้อง (กฎ) · must not = ห้าม · don\'t have to = ไม่จำเป็น','อนุมาน: must be = คงจะ (มั่นใจ) · can\'t be = เป็นไปไม่ได้ · may/might = อาจจะ','รูปพิเศษ: had better + V1, would rather + V1, used to + V1, ought to + V1']},
+{k:'Gerunds & Infinitives',s:'G',t:'Gerunds & Infinitives',p:['+ V-ing: enjoy, finish, avoid, mind, keep, suggest, consider, deny, admit, give up, postpone, practise, risk, can\'t help','+ to V1: want, decide, hope, plan, promise, refuse, afford, agree, manage, expect, pretend, seem, learn, offer','หลัง preposition ใช้ V-ing เสมอ: interested in building, look forward to meeting','ความหมายเปลี่ยน: stop smoking (เลิก) vs stop to buy (หยุดเพื่อไปทำ) · remember to lock (อย่าลืม) vs remember meeting (จำได้ว่าเคย)','let/make + object + V1 · want/ask/tell + object + to V1']},
+{k:'Comparisons',s:'G',t:'Comparisons',p:['as + adj ธรรมดา + as (as old as) — ห้ามเติม er','คำสั้น 1–2 พยางค์: -er than / the -est · คำยาว: more … than / the most …','ถ้ามี than → ขั้นกว่า · ถ้ามี the / of all / in the world / ever → ขั้นสูงสุด','รูปพิเศษ: good-better-best, bad-worse-worst, little-less-least, far-farther-farthest','my/his + best (my best friend) ไม่ต้องมี the · much/a little + ขั้นกว่า (much better)']},
+{k:'Conditionals',s:'G',t:'Conditionals (If-clause)',p:['Zero: If + V1, V1 → ความจริงทั่วไป (If water boils, it changes into steam.)','First: If + V1, will + V1 → เป็นไปได้ในอนาคต','Second: If + V2 (were), would/could + V1 → สมมุติไม่จริงในปัจจุบัน (If I were a bird…)','Third: If + had + V3, would/could/might have + V3 → สมมุติไม่จริงในอดีต','เทคนิค: ดูกริยาใน if-clause ก่อน แล้วจับคู่ตามสูตร · unless = if not'],ex:'If we had thought of it earlier, we could have asked Dan.'},
+{k:'Possessive \'s',s:'G',t:'Possessive \'s',p:['เอกพจน์ + \'s (Jenny\'s car) · พหูพจน์ลงท้าย s + \' (the players\' shirts)','พหูพจน์ไม่ปกติ + \'s (children\'s, men\'s, people\'s)','เป็นเจ้าของร่วม → \'s ที่ชื่อสุดท้าย (John and Jan\'s house) · ต่างคนต่างมี → \'s ทุกชื่อ (Tom\'s and Tim\'s cars)']},
+{k:'Imperatives',s:'G',t:'Imperatives (ประโยคคำสั่ง)',p:['ขึ้นต้นด้วย V1 ไม่มีประธาน: Turn off the machine.','ห้าม: Don\'t + V1 / Never + V1 · ชวน: Let\'s + V1 · สุภาพ: Please + V1','Be + adj (Be careful) · Keep/Stop + V-ing · Try to + V1']},
+{k:'Tenses & Sentence structure',s:'G',t:'Tenses & โครงสร้างประโยค',p:['ดูคำบอกเวลา: yesterday/last/ago → V2 · since/for/already/ever → have + V3 · now/Look!/at the moment → is + V-ing · every day/usually → V1(s)','Passive: be + V3 (was built, is spoken, will be installed, must be signed)','ประธานเอกพจน์ทั้งที่ดูเหมือนพหูพจน์: each/every/one of/the number of/news/information/equipment','Relative: who (คน) · which (สิ่งของ) · whose + นาม · where (สถานที่) · when (เวลา)','Connectors: because + ประโยค / because of + นาม · although + ประโยค / despite + นาม · so = ดังนั้น','Question tag: บอกเล่า → ปฏิเสธ (You are…, aren\'t you?) และกลับกัน · Let\'s → shall we?']},
+{k:'C',s:'C',t:'บทสนทนา',p:['อ่านประโยค "ถัดจากช่องว่าง" ด้วย เป็นใบ้ที่สำคัญที่สุด (เช่น "…I have a fever." → คำตอบต้องเป็นไม่สบาย)','จับคู่สำนวน: Thank you → You\'re welcome / It\'s my pleasure · Sorry → That\'s all right / Never mind / Don\'t worry about it','How do you do? → How do you do? · Nice to meet you → Nice to meet you, too','Would you mind…? → Not at all (= ยินดี) · Do you mind if I…? → No, go ahead','ปฏิเสธคำชวนสุภาพ: I\'m afraid I can\'t / I\'d love to, but… · โทรศัพท์: Hold on, please / One moment / Can I take a message?','ยื่นของให้: Here you are. · ไม่ได้ยิน: Pardon? (สุภาพกว่า What?)']},
+{k:'R',s:'R',t:'การอ่าน',p:['อ่านคำถามก่อนอ่านบทความ แล้ว scan หาคำสำคัญ (ชื่อ ตัวเลข วันที่)','Main idea: มักอยู่ประโยคแรกหรือสุดท้าย ตัวเลือกที่ "แคบเกิน" หรือ "กว้างเกิน" มักผิด','NOT true / NOT a fact: ระวังตัวเลือกที่พูดเหมารวม (all frogs, always, only) เมื่อบทความพูดถึงแค่บางส่วน','คำอ้างอิง (this, it, they): ย้อนไปหาคำนามที่ใกล้ที่สุดที่ความหมายเข้ากัน','ความหมายศัพท์ในบริบท: แทนตัวเลือกลงในประโยคแล้วอ่านดู','ตาราง/ป้าย/ประกาศ: คำนวณจากข้อมูลเท่านั้น ระวังเงื่อนไขพิเศษ (เด็กฟรี, ส่วนลด 20%, minimum 1 year)']}
+];
+const TIPMAP={};TIPS.forEach(x=>TIPMAP[x.k]=x);
+function tipFor(q){return TIPMAP[q.t]||TIPMAP[q.s]||TIPMAP.strategy}
+function tipHTML(x){return`<div class="tcard" id="tip-${x.k.replace(/\W/g,'')}" style="--c:${x.s==='X'?'var(--ink)':cv(x.s)}"><h3>${esc(x.t)}</h3><ul>${x.p.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${x.ex?`<div class="ex">ตัวอย่าง: ${esc(x.ex)}</div>`:''}</div>`}
+function renderTips(){
+  const groups=[['X','กลยุทธ์ทั้งชุด'],...ORDER.map(s=>[s,SEC[s].n])];
+  $('#tips').innerHTML=`<div class="tips"><h1 style="font-size:clamp(28px,6vw,38px)">เทคนิคทำข้อสอบ</h1><p class="muted" style="margin:6px 0 0">สรุปจากเนื้อหาในชีท พร้อมจุดที่มักโดนหลอก ระหว่างทำข้อสอบกด "💡 เทคนิค" ใต้คำถามเพื่อดูหัวข้อที่ตรงกับข้อนั้น</p>
+  <div class="tnav">${groups.map(([s,n])=>`<button class="chip" data-j="${s}">${n}</button>`).join('')}</div>
+  ${groups.map(([s,n])=>`<h2 class="sec" id="tg-${s}" style="color:${s==='X'?'var(--ink)':cv(s)}">${n}</h2>`+TIPS.filter(x=>x.s===s).map(tipHTML).join('')).join('')}</div>`;
+  $('#tips').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>$('#tg-'+b.dataset.j).scrollIntoView({behavior:'smooth'}));
+}
+function tipDlg(){const{q}=curQ();const x=tipFor(q);const g=TIPS.filter(y=>y.s===q.s&&y!==x);
+  dlg(tipHTML(x)+(x.k!==q.s&&TIPMAP[q.s]?tipHTML(TIPMAP[q.s]):'')+`<div class="dlgAct"><button class="btn pri" data-close>กลับไปทำข้อสอบ</button></div>`)}
+
+function whyBlock(q,chosen,full){
+  // chosen = original option index chosen (0 = correct) or null
+  const ok=chosen===0;let h='';
+  h+=`<div class="why ok"><b>✓ ทำไม "${esc(q.a[0])}" ถูก</b><div>${esc(q.y||q.e||'')}</div>${q.v?`<div class="evi">หลักฐานจาก${q.s==='L'?'บทพูด':'บทความ'}: “${esc(q.v.replace(/^[MW]:\s*/,''))}”</div>`:''}</div>`;
+  if(chosen!=null&&!ok&&q.w)h+=`<div class="why no"><b>✗ ทำไม "${esc(q.a[chosen])}" ผิด</b><div>${esc(q.w[chosen-1])}</div></div>`;
+  if(chosen==null&&q.w)h+=`<div class="why no"><b>ไม่ได้ตอบ</b><div>ข้อที่ไม่ตอบนับเป็นผิด ครั้งหน้าลองตัดตัวเลือกที่ผิดแน่ ๆ แล้วเดาไว้ก่อน</div></div>`;
+  if(full&&q.w){const others=q.w.map((r,i)=>i+1).filter(i=>i!==chosen);
+    if(others.length)h+=`<details class="oth"><summary>เหตุผลของตัวเลือกอื่น</summary>${others.map(i=>`<div><b>✗ ${esc(q.a[i])}</b> — ${esc(q.w[i-1].replace(/^'[^']*'\s*/,''))}</div>`).join('')}</details>`}
+  return h}
+/* ---------- picking ---------- */
+function pickSimple(pool,n){return shuf(pool.slice()).sort((a,b)=>seenN(a.id)-seenN(b.id)).slice(0,n)}
+function pickReading(pool,n){
+  const g={};pool.forEach(q=>(g[q.p]=g[q.p]||[]).push(q));
+  const ps=shuf(Object.keys(g)).sort((a,b)=>avgSeen(g[a])-avgSeen(g[b]));
+  const out=[];
+  for(const p of ps){if(out.length>=n)break;const qs=g[p].slice(0,n-out.length);out.push(...qs)}
+  return out;
+}
+function avgSeen(qs){return qs.reduce((s,q)=>s+seenN(q.id),0)/qs.length}
+function pick(sec,n,filter){
+  let pool=BANK.filter(q=>q.s===sec&&(!filter||filter(q)));
+  if(!pool.length)return[];
+  const out=sec==='R'?pickReading(pool,n):pickSimple(pool,n);
+  return sec==='R'?out:shuf(out);
+}
+function mkItems(qs){return qs.map(q=>({id:q.id,o:shuf([0,1,2,3])}))}
+
+/* ---------- start ---------- */
+function start(cfg){
+  let qs=[];
+  if(cfg.mode==='full') ORDER.forEach(s=>{if(s==='L'){qs.push(...shuf([...pick('L',6,q=>q.t==='Tricky'),...pick('L',14,q=>q.t!=='Tricky')]))}else qs.push(...pick(s,SEC[s].full))});
+  else if(cfg.mode==='sec') qs=pick(cfg.sec,cfg.n,cfg.filter==='tricky'?q=>q.t==='Tricky':cfg.orig?q=>q.o:null);
+  else if(cfg.mode==='quick') ORDER.forEach(s=>qs.push(...pick(s,4)));
+  else if(cfg.mode==='orig') ORDER.forEach(s=>qs.push(...pick(s,99,q=>q.o)));
+  else if(cfg.mode==='wrong'){const ids=Object.keys(st.wrong).map(Number);qs=ORDER.flatMap(s=>shuf(ids.map(i=>byId[i]).filter(q=>q&&q.s===s))).slice(0,cfg.n||40)}
+  if(!qs.length){toast('ยังไม่มีข้อให้ทำในโหมดนี้');return}
+  if(cfg.mode!=='sec')cfg.practice=!!st.pref.reveal;
+  const limit=cfg.mode==='full'?cfg.limit*60:(cfg.practice?0:Math.round(qs.length*72));
+  if(cfg.mode!=='sec')cfg.practice=!!st.pref.reveal;
+  st.cur={mode:cfg.mode,sec:cfg.sec||null,title:cfg.title+(cfg.practice?' · เฉลยทันที':''),practice:!!cfg.practice,items:mkItems(qs),ans:{},flag:{},plays:{},i:0,start:Date.now(),limit,paused:0};
+  save();show('exam');renderQ();tick();
+}
+/* ---------- views ---------- */
+function show(v){['home','exam','result','hist','tips'].forEach(x=>$('#'+x).classList.toggle('hide',x!==v));
+  $('#xNav').classList.toggle('hide',v!=='exam');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.go===v));
+  window.scrollTo(0,0);stopSpeak();
+  if(v==='home')renderHome();if(v==='hist')renderHist();if(v==='tips')renderTips();
+}
+function renderHome(){
+  $('#hCount').textContent=BANK.length.toLocaleString();$('#hOrig').textContent=BANK.filter(q=>q.o).length;
+  const last=st.hist.find(h=>h.mode==='full')||st.hist[0];
+  let bub='',head;
+  if(last){
+    const n=Math.max(100,last.items.length);
+    for(let i=0;i<Math.min(n,100);i++){const it=last.items[i];bub+=`<span class="${it?(it.ok?'k':(it.a==null?'s':'x')):''}"></span>`}
+    head=`<div class="sheetHead"><b>กระดาษคำตอบล่าสุด · ${esc(last.title)}</b><span class="muted small">${fmtD(last.t)}</span></div>
+    <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:12px"><span class="big">${last.score}</span><span class="muted">/ ${last.total} ข้อ · ${Math.round(last.score/last.total*100)}%</span></div>`;
+  }else{
+    const demo=[1,0,1,1,2,1,1,0,1,1,1,2,1,1,0,1,1,1,0,1];
+    for(let i=0;i<100;i++){const d=i<20?demo[i]:-1;bub+=`<span class="${d===1?'k':d===0?'x':''}"></span>`}
+    head=`<div class="sheetHead"><b>กระดาษคำตอบของคุณ</b><span class="muted small">ตัวอย่าง</span></div><p class="muted small" style="margin:0 0 12px">ทำข้อสอบครั้งแรกแล้วผลจะแสดงเป็นวงกลมบนแผ่นนี้</p>`;
+  }
+  const full=st.hist.filter(h=>h.mode==='full');
+  const best=full.length?Math.max(...full.map(h=>h.score)):'–';
+  const avg=st.hist.length?Math.round(st.hist.reduce((s,h)=>s+h.score/h.total,0)/st.hist.length*100)+'%':'–';
+  $('#sheet').innerHTML=head+`<div class="bub">${bub}</div>
+  <div class="legend"><span><em style="background:var(--ok)"></em>ถูก</span><span><em style="background:var(--red)"></em>ผิด</span><span><em style="border:1.5px dashed var(--mute)"></em>ไม่ได้ตอบ</span></div>
+  <div class="stats"><div class="stat"><b>${st.hist.length}</b><small>ครั้งที่ฝึก</small></div><div class="stat"><b>${best}</b><small>คะแนนสูงสุด (เต็ม)</small></div><div class="stat"><b>${avg}</b><small>ถูกเฉลี่ย</small></div></div>`;
+  $('#revSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.r===(st.pref.reveal?1:0)));
+  $('#revNote').textContent=st.pref.reveal?'ตอบแล้วเห็นเฉลยและเทคนิคทันที (ล็อกคำตอบ) · โหมดสอบเต็มยังจับเวลาตามปกติ':'เหมือนสอบจริง: เปลี่ยนคำตอบได้ เห็นเฉลยหลังกดส่ง';
+  const c=st.cur;
+  $('#resume').innerHTML=c?`<div class="resume"><div><b>มีชุดที่ทำค้างไว้</b><div class="small muted">${esc(c.title)} · ตอบแล้ว ${Object.keys(c.ans).length}/${c.items.length} ข้อ</div></div><div style="display:flex;gap:8px"><button class="btn ghost" id="rDrop">ทิ้ง</button><button class="btn pri" id="rGo">ทำต่อ</button></div></div>`:'';
+  if(c){$('#rGo').onclick=()=>{show('exam');renderQ();tick()};$('#rDrop').onclick=()=>confirmBox('ทิ้งชุดที่ทำค้าง?','คำตอบในชุดนี้จะไม่ถูกบันทึก',()=>{st.cur=null;save();renderHome()})}
+  $('#secCards').innerHTML=ORDER.map(s=>{const n=BANK.filter(q=>q.s===s).length,o=BANK.filter(q=>q.s===s&&q.o).length;
+    return`<button class="card" style="--c:${cv(s)}" data-sec="${s}"><b>${SEC[s].n}</b><span class="muted">${SEC[s].e} · ${n} ข้อในคลัง${o?` (ชีท ${o})`:''}</span><span class="small muted">สอบจริง ${SEC[s].full} ข้อ</span></button>`}).join('');
+  const wn=Object.keys(st.wrong).length;
+  $('#extraCards').innerHTML=`<button class="card" style="--c:var(--blue)" data-x="quick"><b>ฝึกด่วน 20 ข้อ</b><span class="muted">คละ 5 พาร์ท พาร์ทละ 4 ข้อ</span></button>
+  <button class="card" style="--c:var(--red)" data-x="wrong"><b>ทบทวนข้อที่เคยผิด</b><span class="muted">${wn?wn+' ข้อรอทบทวน':'ยังไม่มีข้อผิดสะสม'}</span></button>
+  <button class="card" style="--c:var(--L)" data-x="tricky"><b>ฝึกฟังโจทย์หลอก</b><span class="muted">${BANK.filter(q=>q.t==='Tricky').length} ข้อ ตีความ เปลี่ยนใจ คำนวณ</span></button>
+  <button class="card" style="--c:var(--mute)" data-x="voice"><b>ตั้งค่าเสียงพาร์ทฟัง</b><span class="muted">เลือกสำเนียง/เสียงที่ฟังง่าย และความเร็ว</span></button>
+  <button class="card" style="--c:var(--ink)" data-x="orig"><b>เฉพาะข้อจากชีท</b><span class="muted">ทำครบ ${BANK.filter(q=>q.o).length} ข้อจากเอกสารต้นฉบับ</span></button>`;
+}
+function secDialog(s){
+  let n=20,mode=st.pref.reveal?'practice':'test',orig=false;
+  const draw=()=>{dlg(`<h3 style="color:${cv(s)}">${SEC[s].n} · ${SEC[s].e}</h3><p class="muted small" style="margin:0">เลือกจำนวนข้อและรูปแบบ</p>
+  <div class="chips">${[10,20,30,50].map(x=>`<button class="chip ${x===n?'on':''}" data-n="${x}">${x} ข้อ</button>`).join('')}</div>
+  <div class="chips"><button class="chip ${mode==='practice'?'on':''}" data-m="practice">เฉลยทันที</button><button class="chip ${mode==='test'?'on':''}" data-m="test">เฉลยตอนส่ง · จับเวลา</button></div>
+  ${BANK.some(q=>q.s===s&&q.o)?`<div class="chips"><button class="chip ${orig?'on':''}" data-o="1">เฉพาะข้อจากชีท</button></div>`:''}
+  <div class="dlgAct"><button class="btn ghost" data-close>ยกเลิก</button><button class="btn pri" id="dGo">เริ่ม</button></div>`);
+  $('#dlgBox').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;draw()});
+  $('#dlgBox').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+  $('#dlgBox').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{orig=!orig;draw()});
+  $('#dGo').onclick=()=>{closeDlg();start({mode:'sec',sec:s,n,orig,practice:mode==='practice',title:`${SEC[s].n} ${n} ข้อ${orig?' (ชีท)':''}`})}};
+  draw();
+}
+/* ---------- question ---------- */
+function curQ(){const c=st.cur,it=c.items[c.i];return{c,it,q:byId[it.id]}}
+function renderQ(){
+  const{c,it,q}=curQ();const s=q.s;
+  $('#xSec').textContent=SEC[s].n;$('#xSec').style.setProperty('--c',cv(s));
+  $('#xNo').textContent=`ข้อ ${c.i+1} / ${c.items.length}`;
+  $('#xProg').style.width=(Object.keys(c.ans).length/c.items.length*100)+'%';
+  const a=c.ans[c.i],locked=c.practice&&a!=null;
+  let h='';
+  if(q.p){const P=PAS[q.p];h+=`<details class="passage" open><summary>อ่านบทความ: ${esc(P.title)}</summary><div class="txt">${esc(P.text)}</div></details>`}
+  if(s==='L'){const left=c.practice?null:Math.max(0,2-(c.plays[c.i]||0));
+    h+=`<div class="listen"><button class="play" id="play" aria-label="ฟัง" ${left===0?'disabled':''}>▶</button><div style="flex:1"><b>กดเพื่อฟัง</b><button class="vset" id="vset" aria-label="ตั้งค่าเสียง">⚙ เสียง/ความเร็ว</button><div class="small muted">${q.t==='Tricky'?'โจทย์ตีความ (หลอก)':q.t}${left!=null?` · ฟังได้อีก ${left} ครั้ง`:' · ฟังได้ไม่จำกัด'}</div></div>
+    ${c.practice&&a!=null?`<div class="script">${esc(q.sc.split(' / ').join('\n'))}</div>`:''}</div>`}
+  const qt=s==='L'&&q.q==='Choose the best response.'?'ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด':q.q;
+  h+=`<div class="qtext">${qBlank(qt)}</div><div class="opts">`;
+  it.o.forEach((oi,k)=>{let cls='';if(a===k)cls='sel';
+    if(locked){if(oi===0)cls='right';else if(a===k)cls='wrong'}
+    h+=`<button class="opt ${cls}" data-k="${k}" ${locked?'disabled':''}><span class="b">${'ABCD'[k]}</span><span>${esc(q.a[oi])}</span></button>`});
+  h+='</div>';
+  h+=`<button class="tipBtn" id="tipB">💡 เทคนิค: ${esc(tipFor(q).t)}</button>`;
+  if(locked){const ok=it.o[a]===0;h+=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'ถูกต้อง':'ยังไม่ถูก'}</b>${whyBlock(q,it.o[a],true)}</div>`}
+  $('#xBody').innerHTML=h;
+  $('#xBody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
+  const p=$('#play');if(p)p.onclick=()=>playL();$('#tipB').onclick=tipDlg;const vs=$('#vset');if(vs)vs.onclick=voiceDlg;
+  $('#xFlag').classList.toggle('flagOn',!!c.flag[c.i]);
+  $('#xPrev').disabled=c.i===0;
+  $('#xNext').textContent=c.i===c.items.length-1?'ส่งข้อสอบ':'ถัดไป ›';
+}
+function choose(k){const c=st.cur;if(c.practice&&c.ans[c.i]!=null)return;c.ans[c.i]=k;save();renderQ()}
+function go(d){const c=st.cur;stopSpeak();const n=c.i+d;if(n<0)return;if(n>=c.items.length){submitAsk();return}c.i=n;save();renderQ();window.scrollTo(0,0)}
+/* ---------- speech ---------- */
+let voices=[];
+const BAD=/compact|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|kathy|princess|fred|grandma|grandpa|rocko|shelley|flo|eddy|reed|sandy/i;
+function vScore(v){let n=0;const nm=v.name;
+  if(/natural|neural|online|premium|enhanced/i.test(nm))n+=10;
+  if(/google/i.test(nm))n+=6;
+  if(/samantha|ava|allison|susan|aria|jenny|zira|libby|sonia|serena|karen|moira|tessa|daniel|tom|nathan|guy|ryan|david|mark|evan|aaron/i.test(nm))n+=4;
+  if(/en[-_]US/i.test(v.lang))n+=3;else if(/en[-_]GB/i.test(v.lang))n+=2;else if(/en[-_](AU|CA|IE)/i.test(v.lang))n+=1;
+  if(v.localService===false)n+=1;if(BAD.test(nm))n-=50;return n}
+const isMale=v=>/\bmale\b|daniel|tom|nathan|guy|ryan|david|mark|evan|aaron|alex|arthur|oliver|james|george|rishi|lee/i.test(v.name)&&!/female/i.test(v.name);
+function loadVoices(){try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&!BAD.test(v.name)).sort((a,b)=>vScore(b)-vScore(a))}catch(e){voices=[]}}
+function pickVoice(who){const pref=who==='M'?st.pref.vM:st.pref.vW;let v=voices.find(x=>x.name===pref);if(v)return v;
+  const men=voices.filter(isMale),women=voices.filter(x=>!isMale(x));
+  return who==='M'?(men[0]||voices[1]||voices[0]):(women[0]||voices[0])}
+function stopSpeak(){try{speechSynthesis.cancel()}catch(e){}}
+function speakScript(sc){stopSpeak();loadVoices();const rate=st.pref.rate||.85;
+  sc.split(' / ').forEach(part=>{const m=part.match(/^([MW]):\s*(.*)$/);const u=new SpeechSynthesisUtterance(m?m[2]:part);
+    const who=m?m[1]:'W';const v=pickVoice(who);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-US';
+    u.rate=rate;const sameVoice=pickVoice('M')===pickVoice('W');u.pitch=sameVoice?(who==='M'?.8:1.15):1;speechSynthesis.speak(u)})}
+function playL(){
+  const{c,q}=curQ();
+  if(!('speechSynthesis' in window)){toast('อุปกรณ์นี้ไม่รองรับเสียงอ่าน — แสดงบทพูดแทน');$('#xBody').querySelector('.listen').insertAdjacentHTML('beforeend',`<div class="script">${esc(q.sc.split(' / ').join('\n'))}</div>`);return}
+  if(!c.practice){c.plays[c.i]=(c.plays[c.i]||0)+1;save()}
+  speakScript(q.sc);
+  if(!c.practice)setTimeout(renderQ,50);
+}
+function voiceDlg(){loadVoices();
+  if(!voices.length){dlg(`<h3>ตั้งค่าเสียง</h3><p class="muted">ยังไม่พบเสียงภาษาอังกฤษในเครื่อง ลองรอสักครู่แล้วเปิดใหม่ หรือติดตั้งเสียงภาษาอังกฤษในการตั้งค่าเครื่อง (iPhone: การตั้งค่า › การช่วยการเข้าถึง › เนื้อหาที่พูด › เสียง › English แล้วโหลดเสียงที่มีคำว่า Enhanced/Premium)</p><div class="dlgAct"><button class="btn pri" data-close>ปิด</button></div>`);return}
+  const opt=sel=>voices.map(v=>`<option value="${esc(v.name)}" ${v===sel?'selected':''}>${esc(v.name)} (${esc(v.lang)})</option>`).join('');
+  const r=st.pref.rate||.85;
+  dlg(`<h3>ตั้งค่าเสียง</h3><p class="small muted" style="margin:0 0 10px">ระบบเลือกเสียงที่ชัดที่สุดในเครื่องให้อัตโนมัติ (เรียงจากดีสุดไว้บน) เปลี่ยนเองได้ แล้วกดลองฟัง</p>
+  <label class="small" for="vW">เสียงผู้หญิง (W) / ผู้บรรยาย</label><select id="vW" class="vsel">${opt(pickVoice('W'))}</select>
+  <label class="small" for="vM">เสียงผู้ชาย (M)</label><select id="vM" class="vsel">${opt(pickVoice('M'))}</select>
+  <label class="small" for="vR">ความเร็ว: <b id="vRv">${r.toFixed(2)}×</b></label><input id="vR" type="range" min="0.6" max="1.1" step="0.05" value="${r}" style="width:100%;min-height:44px">
+  <div class="chips"><button class="chip" data-rate="0.7">ช้า</button><button class="chip" data-rate="0.85">ปกติ (แนะนำ)</button><button class="chip" data-rate="1">เร็วเท่าสอบจริง</button></div>
+  <div class="dlgAct"><button class="btn" id="vTest">▶ ลองฟัง</button><button class="btn ghost" id="vReset">ค่าอัตโนมัติ</button><button class="btn pri" data-close>เสร็จ</button></div>`);
+  const upd=()=>{st.pref.vW=$('#vW').value;st.pref.vM=$('#vM').value;st.pref.rate=+$('#vR').value;$('#vRv').textContent=st.pref.rate.toFixed(2)+'×';save()};
+  ['#vW','#vM','#vR'].forEach(id=>$(id).oninput=upd);
+  $('#dlgBox').querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>{$('#vR').value=b.dataset.rate;upd()});
+  $('#vTest').onclick=()=>speakScript("W: Hi, could you tell me what time the meeting starts? / M: Sure. It starts at a quarter to three, in room fifteen.");
+  $('#vReset').onclick=()=>{delete st.pref.vW;delete st.pref.vM;st.pref.rate=.85;save();voiceDlg()};
+}
+/* ---------- timer ---------- */
+let tmr=null;
+function tick(){clearInterval(tmr);const f=()=>{const c=st.cur;if(!c){clearInterval(tmr);return}
+  const el=(Date.now()-c.start)/1000;const t=$('#xTimer');
+  if(c.limit){const left=c.limit-el;t.textContent='⏱ '+fmtT(left);t.classList.toggle('low',left<300);if(left<=0){clearInterval(tmr);finish(true)}}
+  else t.textContent=fmtT(el)};f();tmr=setInterval(f,1000)}
+/* ---------- grid ---------- */
+function gridDlg(){const c=st.cur;let h='<h3>ภาพรวมข้อสอบ</h3><p class="small muted" style="margin:0">สีฟ้า = ตอบแล้ว · จุดแดง = ทำเครื่องหมายไว้</p>';let last='';
+  c.items.forEach((it,i)=>{const s=byId[it.id].s;if(s!==last){if(last)h+='</div>';h+=`<div class="gridSec" style="color:${cv(s)}">${SEC[s].n}</div><div class="grid">`;last=s}
+    let cls=c.ans[i]!=null?'a':'';if(c.practice&&c.ans[i]!=null)cls=it.o[c.ans[i]]===0?'k':'x';
+    h+=`<button class="${cls} ${c.flag[i]?'f':''} ${i===c.i?'cur':''}" data-i="${i}">${i+1}</button>`});
+  const un=c.items.length-Object.keys(c.ans).length;
+  h+=`</div><div class="dlgAct"><span class="small muted" style="margin-right:auto;align-self:center">ยังไม่ตอบ ${un} ข้อ</span><button class="btn ghost" data-close>ปิด</button><button class="btn pri" id="gSub">ส่งข้อสอบ</button></div>`;
+  dlg(h);$('#dlgBox').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{c.i=+b.dataset.i;save();closeDlg();stopSpeak();renderQ();window.scrollTo(0,0)});
+  $('#gSub').onclick=()=>{closeDlg();submitAsk()}}
+function submitAsk(){const c=st.cur;const un=c.items.length-Object.keys(c.ans).length;
+  confirmBox('ส่งข้อสอบ?',un?`ยังมี ${un} ข้อที่ไม่ได้ตอบ ข้อที่ไม่ตอบจะนับเป็นผิด`:'ตอบครบทุกข้อแล้ว',()=>finish(false),'ส่งเลย')}
+/* ---------- finish ---------- */
+function finish(timeUp){
+  const c=st.cur;if(!c)return;clearInterval(tmr);stopSpeak();
+  const items=c.items.map((it,i)=>{const a=c.ans[i];const ok=a!=null&&it.o[a]===0;return{id:it.id,o:it.o,a:a==null?null:a,ok}});
+  items.forEach(x=>{st.seen[x.id]=(st.seen[x.id]||0)+1;if(x.ok){if(st.wrong[x.id])delete st.wrong[x.id]}else st.wrong[x.id]=(st.wrong[x.id]||0)+1});
+  const rec={t:Date.now(),mode:c.mode,title:c.title,practice:c.practice,dur:Math.round((Date.now()-c.start)/1000),timeUp,items,score:items.filter(x=>x.ok).length,total:items.length};
+  st.hist.unshift(rec);st.hist=st.hist.slice(0,60);st.cur=null;save();
+  renderResult(rec);show('result');if(timeUp)toast('หมดเวลา ระบบส่งข้อสอบให้อัตโนมัติ');
+}
+function bySec(rec){const r={};rec.items.forEach(x=>{const s=byId[x.id]?.s;if(!s)return;r[s]=r[s]||{k:0,n:0};r[s].n++;if(x.ok)r[s].k++});return r}
+function grade(p){return p>=80?['ดีมาก','var(--ok)','var(--okBg)']:p>=60?['ดี','var(--blue)','var(--blueBg)']:p>=50?['พอใช้','var(--G)','var(--bg)']:['ต้องฝึกเพิ่ม','var(--red)','var(--redBg)']}
+function renderResult(rec,fromHist){
+  const p=Math.round(rec.score/rec.total*100),g=grade(p),bs=bySec(rec);
+  const weak=Object.entries(bs).sort((a,b)=>a[1].k/a[1].n-b[1].k/b[1].n)[0];
+  let h=`<div class="res"><h1 style="font-size:clamp(26px,6vw,36px)">${esc(rec.title)}</h1><p class="muted" style="margin:4px 0 0">${fmtD(rec.t)} · ใช้เวลา ${fmtT(rec.dur)}${rec.timeUp?' · หมดเวลา':''}</p>
+  <div class="scoreCard"><div class="scoreTop"><span class="big">${rec.score}</span><span class="muted" style="padding-bottom:6px">/ ${rec.total} ข้อ · ${p}%</span><span class="grade" style="color:${g[1]};background:${g[2]};margin-left:auto">${g[0]}</span></div>
+  ${weak&&Object.keys(bs).length>1?`<p class="small" style="margin:12px 0 0">พาร์ทที่ควรฝึกเพิ่ม: <b style="color:${cv(weak[0])}">${SEC[weak[0]].n}</b> (ถูก ${weak[1].k}/${weak[1].n})</p>`:''}
+  <div class="bars">${ORDER.filter(s=>bs[s]).map(s=>`<div class="bar" style="--c:${cv(s)}"><div class="lbl"><span>${SEC[s].n}</span><span>${bs[s].k}/${bs[s].n}</span></div><div class="tr"><i style="width:${bs[s].k/bs[s].n*100}%"></i></div></div>`).join('')}</div>
+  <div class="resAct"><button class="btn pri" id="again">ทำชุดใหม่</button>${rec.items.some(x=>!x.ok)?'<button class="btn" id="wrongNow">ฝึกเฉพาะข้อที่ผิดในชุดนี้</button>':''}<button class="btn ghost" data-go="${fromHist?'hist':'home'}">${fromHist?'กลับไปประวัติ':'หน้าหลัก'}</button></div></div>
+  <div class="filt"><button class="chip on" data-f="x">เฉพาะข้อผิด (${rec.total-rec.score})</button><button class="chip" data-f="all">ทั้งหมด</button></div><div id="rvList"></div></div>`;
+  $('#result').innerHTML=h;
+  const list=f=>{$('#rvList').innerHTML=rec.items.map((x,i)=>({x,i})).filter(({x})=>f==='all'||!x.ok).map(({x,i})=>{const q=byId[x.id];if(!q)return'';
+    const your=x.a==null?'ไม่ได้ตอบ':q.a[x.o[x.a]];
+    return`<div class="rv" style="--c:${cv(q.s)}"><div class="small muted">ข้อ ${i+1} · ${SEC[q.s].n}${q.p?' · '+esc(PAS[q.p].title):''}</div>
+    <div class="q">${qBlank(q.s==='L'&&q.q==='Choose the best response.'?'เลือกคำตอบที่เหมาะสม':q.q)}</div>
+    ${x.ok?`<div class="ln" style="color:var(--ok)"><b>✓</b><span>${esc(q.a[0])}</span></div>`:`<div class="ln" style="color:var(--red)"><b>✗</b><span>คุณตอบ: ${esc(your)}</span></div><div class="ln" style="color:var(--ok)"><b>✓</b><span>เฉลย: ${esc(q.a[0])}</span></div>`}
+    ${whyBlock(q,x.a==null?null:x.o[x.a],!x.ok)}${x.ok?'':`<div class="ex">💡 ${esc(tipFor(q).t)}: ${esc(tipFor(q).p[0])}</div>`}
+    ${q.sc?`<details><summary>บทพูดที่ได้ยิน</summary><div>${esc(q.sc.split(' / ').join('\n'))}</div></details>`:''}
+    ${q.p?`<details><summary>ดูบทความ</summary><div>${esc(PAS[q.p].text)}</div></details>`:''}</div>`}).join('')||'<div class="empty">ถูกทุกข้อ เยี่ยมมาก</div>'};
+  list('x');
+  $('#result').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('#result').querySelectorAll('[data-f]').forEach(z=>z.classList.toggle('on',z===b));list(b.dataset.f)});
+  $('#again').onclick=()=>{if(rec.mode==='full')start({mode:'full',limit:+$('#tLimit').value,title:'จำลองสอบเต็ม'});else show('home')};
+  const w=$('#wrongNow');if(w)w.onclick=()=>{const qs=rec.items.filter(x=>!x.ok).map(x=>byId[x.id]).filter(Boolean);
+    st.cur={mode:'wrong',title:'ทบทวนข้อผิดจากชุดล่าสุด',practice:!!st.pref.reveal,items:mkItems(qs),ans:{},flag:{},plays:{},i:0,start:Date.now(),limit:0};save();show('exam');renderQ();tick()};
+  bindGo($('#result'));
+}
+/* ---------- history ---------- */
+function renderHist(){
+  const H=st.hist;
+  let h=`<div class="hist"><h1 style="font-size:clamp(28px,6vw,38px)">ประวัติการสอบ</h1>`;
+  if(!H.length){h+=`<div class="empty">ยังไม่มีประวัติ ลองทำจำลองสอบหรือฝึกด่วนสักชุด<div style="margin-top:12px"><button class="btn pri" data-go="home">ไปหน้าหลัก</button></div></div></div>`;$('#hist').innerHTML=h;bindGo($('#hist'));return}
+  const full=H.filter(x=>x.mode==='full');
+  h+=`<p class="muted" style="margin:6px 0 0">${H.length} ครั้ง · จำลองสอบเต็ม ${full.length} ครั้ง${full.length?` · ล่าสุด ${full[0].score}/100`:''}</p>
+  <div class="fig"><svg id="hChart" role="img" aria-label="กราฟคะแนนย้อนหลัง"></svg></div>
+  <p class="small muted" style="margin:-6px 0 14px">เส้นทึบ = จำลองสอบเต็ม · จุดจาง = ชุดฝึกอื่น (% ที่ถูก)</p>
+  ${H.map((r,i)=>{const p=Math.round(r.score/r.total*100);return`<button class="hrow" data-h="${i}"><span class="pct" style="color:${grade(p)[1]}">${p}%</span><span class="meta"><b>${esc(r.title)}</b><span class="small muted">${fmtD(r.t)} · ${r.score}/${r.total} ข้อ · ${fmtT(r.dur)}</span></span><span class="muted">›</span></button>`}).join('')}
+  <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn danger" id="clr">ล้างประวัติทั้งหมด</button></div></div>`;
+  $('#hist').innerHTML=h;
+  $('#hist').querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{renderResult(H[+b.dataset.h],true);show('result')});
+  $('#clr').onclick=()=>confirmBox('ล้างประวัติทั้งหมด?','ประวัติ คะแนน และรายการข้อผิดสะสมจะถูกลบ และกู้คืนไม่ได้',()=>{st.hist=[];st.wrong={};st.seen={};save();renderHist()},'ล้าง');
+  bindGo($('#hist'));drawChart();
+}
+let ro=null;
+function drawChart(){const s=$('#hChart');if(!s)return;const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pts=st.hist.slice(0,30).reverse();const n=pts.length;const pl=36,pr=14,pt=14,pb=26;
+  const x=i=>pl+(n<2?(W-pl-pr)/2:i*(W-pl-pr)/(n-1)),y=v=>pt+(1-v/100)*(H-pt-pb);
+  let g='';[0,50,100].forEach(v=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}%</text>`});
+  const fi=pts.map((r,i)=>({i,p:r.score/r.total*100,f:r.mode==='full'}));
+  fi.filter(o=>!o.f).forEach(o=>g+=`<circle cx="${x(o.i)}" cy="${y(o.p)}" r="4" fill="var(--mute)" opacity=".45"/>`);
+  const F=fi.filter(o=>o.f);if(F.length>1)g+=`<polyline fill="none" stroke="var(--blue)" stroke-width="2.5" points="${F.map(o=>x(o.i)+','+y(o.p)).join(' ')}"/>`;
+  F.forEach(o=>g+=`<circle cx="${x(o.i)}" cy="${y(o.p)}" r="5" fill="var(--blue)"/>`);
+  g+=`<text x="${pl}" y="${H-6}" font-size="12" fill="var(--mute)">เก่า</text><text x="${W-pr}" y="${H-6}" font-size="12" fill="var(--mute)" text-anchor="end">ล่าสุด</text>`;
+  s.innerHTML=g};if(ro)ro.disconnect();ro=new ResizeObserver(draw);ro.observe(s);draw()}
+/* ---------- dialogs ---------- */
+function dlg(h){$('#dlgBox').innerHTML=h;$('#dlg').classList.remove('hide');$('#dlgBox').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeDlg);const f=$('#dlgBox').querySelector('button');if(f)f.focus()}
+function closeDlg(){$('#dlg').classList.add('hide')}
+function confirmBox(t,m,ok,lbl){dlg(`<h3>${esc(t)}</h3><p class="muted" style="margin:0">${esc(m)}</p><div class="dlgAct"><button class="btn ghost" data-close>ยกเลิก</button><button class="btn pri" id="cOk">${esc(lbl||'ยืนยัน')}</button></div>`);$('#cOk').onclick=()=>{closeDlg();ok()}}
+let tt;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;max-width:90vw;font-size:15px';document.body.appendChild(e)}e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
+function bindGo(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go))}
+function goView(v){if(!$('#exam').classList.contains('hide')&&st.cur&&v!=='exam'){toast('บันทึกไว้แล้ว กลับมาทำต่อได้จากหน้าหลัก')}show(v)}
+/* ---------- events ---------- */
+$('#dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};
+document.querySelectorAll('header [data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
+$('#xPrev').onclick=()=>go(-1);$('#xNext').onclick=()=>go(1);$('#xGrid').onclick=gridDlg;
+$('#xFlag').onclick=()=>{const c=st.cur;c.flag[c.i]=!c.flag[c.i];save();renderQ()};
+document.addEventListener('keydown',e=>{if($('#exam').classList.contains('hide')||!$('#dlg').classList.contains('hide'))return;
+  const k=e.key.toLowerCase();const m={'1':0,'2':1,'3':2,'4':3,a:0,b:1,c:2,d:3}[k];if(m!=null)choose(m);
+  if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
+$('#revSeg').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;st.pref.reveal=+b.dataset.r;save();renderHome()};
+$('#startFull').onclick=()=>{const c=()=>start({mode:'full',limit:+$('#tLimit').value,title:'จำลองสอบเต็ม'});st.cur?confirmBox('เริ่มชุดใหม่?','ชุดที่ทำค้างไว้จะถูกแทนที่',c):c()};
+$('#secCards').onclick=e=>{const b=e.target.closest('[data-sec]');if(b)secDialog(b.dataset.sec)};
+$('#extraCards').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+  if(x==='quick')start({mode:'quick',practice:true,title:'ฝึกด่วน 20 ข้อ'});
+  if(x==='wrong')start({mode:'wrong',practice:true,n:40,title:'ทบทวนข้อที่เคยผิด'});
+  if(x==='tricky')start({mode:'sec',sec:'L',n:20,filter:'tricky',practice:!!st.pref.reveal,title:'ฟังโจทย์หลอก 20 ข้อ'});
+  if(x==='voice')voiceDlg();
+  if(x==='orig')start({mode:'orig',practice:true,title:'ข้อสอบจากชีทเดิม'})};
+try{speechSynthesis.onvoiceschanged=loadVoices;loadVoices()}catch(e){}
+load();
+(window.BANK_DATA?Promise.resolve(window.BANK_DATA):fetch('bank.json').then(r=>r.json())).then(d=>{BANK=d.q;PAS=d.p;BANK.forEach(q=>byId[q.id]=q);$('#loading').remove();show('home')})
+.catch(()=>{$('#loading').textContent='โหลดคลังข้อสอบไม่สำเร็จ ลองรีเฟรชหน้าอีกครั้ง'});
+}
+</script>
+</body>
+</html>
