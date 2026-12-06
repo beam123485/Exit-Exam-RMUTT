@@ -552,6 +552,25 @@ body::after{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;
 #jump .jSay.l{right:auto;left:8px;transform-origin:20% 100%}
 #jump .jSay.l::after{right:auto;left:34px}
 #jump .jSay.on{opacity:1;transform:none}
+
+.tw{cursor:pointer;border-radius:4px;text-decoration:underline dotted color-mix(in srgb,var(--mute) 55%,transparent);text-underline-offset:3px;transition:background .15s}
+.opt .tw{text-decoration:none}
+#xBody.trOpt .opt .tw{text-decoration:underline dotted color-mix(in srgb,var(--mute) 55%,transparent);text-underline-offset:3px}
+.tw:hover,.tw-on{background:color-mix(in srgb,var(--blue) 22%,transparent)}
+.trHint{margin-top:8px}
+#trPop{position:fixed;z-index:80;left:8px;top:8px;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(6px) scale(.97);transition:opacity .15s,transform .2s,visibility .15s;max-height:60vh;overflow:auto}
+#trPop.on{opacity:1;visibility:visible;transform:none}
+#trPop .trHead{display:flex;align-items:center;gap:6px}
+#trPop .trW{flex:1;font-size:18px}
+#trPop .trS,#trPop .trX{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:15px;padding:0}
+#trPop .trBody{margin-top:8px}
+#trPop .trMain{font-size:19px;font-weight:700;line-height:1.4}
+#trPop .trAlt{margin-top:5px;font-size:14px;color:var(--mute)}
+#trPop .trAlt i{font-style:normal;font-weight:700;color:var(--blue);margin-right:4px}
+#trPop .trLoad,#trPop .trErr{color:var(--mute);font-size:14px}
+#trPop .trSen{margin-top:10px;border:1.5px dashed var(--line);background:none;color:var(--ink);border-radius:10px;min-height:38px;padding:6px 12px;font-weight:600;width:100%}
+#trPop .trEn{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+#trPop .trSenOut .trMain{font-size:16px;margin-top:4px}
 </style>
 <script src="config.js"></script>
 <script src="bank.js"></script>
@@ -1189,6 +1208,93 @@ addEventListener('scroll',()=>{if(!spT)spT=requestAnimationFrame(spUp)},{passive
     if(!ex||ex.classList.contains('hide')||document.hidden||off()){if(t){t=0;next=14+Math.random()*6}if(busy)hide();return}
     t++;if(t>=next&&!busy){show();next=t+40+Math.random()*30}
   },1000);
+}
+/* --- tap a word to translate (EN→TH) --- */
+{
+  const xb=$('#xBody');
+  if(xb){
+    const OPT_KEY='exitexam.trOpt';
+    const optOn=()=>{try{return localStorage.getItem(OPT_KEY)==='1'}catch(e){return false}};
+    const cache=new Map();
+    const pop=document.createElement('div');pop.id='trPop';pop.setAttribute('role','dialog');document.body.appendChild(pop);
+    let cur=null;
+    const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    const closePop=()=>{pop.classList.remove('on');if(cur){cur.classList.remove('tw-on');cur=null}};
+    const wrap=()=>{
+      xb.querySelectorAll('.qtext,.passage .txt,.script,.opt>span:last-child').forEach(box=>{
+        if(box.dataset.tw)return;box.dataset.tw='1';
+        const tw=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);const nodes=[];while(tw.nextNode())nodes.push(tw.currentNode);
+        nodes.forEach(n=>{
+          const s=n.nodeValue;if(!/[A-Za-z]/.test(s))return;
+          const f=document.createDocumentFragment();let last=0;const re=/[A-Za-z][A-Za-z'’-]*/g;let m;
+          while((m=re.exec(s))){if(m.index>last)f.appendChild(document.createTextNode(s.slice(last,m.index)));
+            const sp=document.createElement('span');sp.className='tw';sp.textContent=m[0];f.appendChild(sp);last=m.index+m[0].length}
+          if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));
+          n.replaceWith(f);
+        });
+      });
+      if(!xb.querySelector('#trB')){
+        const tb=xb.querySelector('.tipBtn');
+        if(tb){
+          const b=document.createElement('button');b.className='tipBtn';b.id='trB';b.type='button';
+          const sync=()=>{b.textContent='🔤 แปลคำในตัวเลือก: '+(optOn()?'เปิด':'ปิด');xb.classList.toggle('trOpt',optOn())};
+          sync();b.onclick=()=>{try{localStorage.setItem(OPT_KEY,optOn()?'0':'1')}catch(e){}sync()};
+          tb.after(b);
+          const h=document.createElement('div');h.className='small muted trHint';h.textContent='💬 แตะคำศัพท์ในโจทย์ บทความ หรือบทพูด เพื่อดูคำแปลภาษาไทย';b.after(h);
+        }
+      }
+    };
+    const fetchTr=async q=>{
+      const key=q.toLowerCase();if(cache.has(key))return cache.get(key);
+      const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=th&dt=t&dt=bd&q='+encodeURIComponent(q));
+      if(!r.ok)throw new Error('http');const d=await r.json();
+      const main=(d[0]||[]).map(x=>x&&x[0]).filter(Boolean).join('');
+      const alts=(d[1]||[]).map(x=>({pos:x[0],w:(x[1]||[]).slice(0,5)}));
+      const out={main,alts};cache.set(key,out);return out;
+    };
+    const sentenceOf=span=>{
+      const box=span.closest('.qtext,.txt,.script,.opt>span:last-child');if(!box)return span.textContent;
+      if(box.closest('.opt')||box.classList.contains('qtext'))return box.textContent.trim();
+      const rg=document.createRange();rg.setStart(box,0);rg.setEndBefore(span);const off=rg.toString().length;
+      const txt=box.textContent;const re=/[^.!?\n]+[.!?]*/g;let m;
+      while((m=re.exec(txt))){if(off>=m.index&&off<m.index+m[0].length)return m[0].trim()}
+      return span.textContent;
+    };
+    const place=sp=>{
+      const r=sp.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;
+      const w=Math.min(320,vw*.92);pop.style.width=w+'px';
+      const ph=pop.offsetHeight;
+      let x=Math.max(8,Math.min(vw-w-8,r.left+r.width/2-w/2));
+      let y=r.bottom+8;if(y+ph>vh-8)y=Math.max(8,r.top-ph-8);
+      pop.style.left=x+'px';pop.style.top=y+'px';
+    };
+    const render=(sp,word)=>{
+      pop.innerHTML=`<div class="trHead"><b class="trW">${esc2(word)}</b><button class="trS" type="button" aria-label="ออกเสียง">🔊</button><button class="trX" type="button" aria-label="ปิด">✕</button></div><div class="trBody"><span class="trLoad">กำลังแปล…</span></div><button class="trSen" type="button">แปลทั้งประโยค</button><div class="trSenOut"></div>`;
+      pop.classList.add('on');place(sp);
+      pop.querySelector('.trX').onclick=closePop;
+      pop.querySelector('.trS').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.8;speechSynthesis.speak(u)}catch(e){}};
+      const body=pop.querySelector('.trBody');
+      fetchTr(word).then(o=>{if(cur!==sp)return;
+        body.innerHTML=`<div class="trMain">${esc2(o.main||'—')}</div>`+o.alts.map(a=>`<div class="trAlt"><i>${esc2(a.pos)}</i> ${a.w.map(esc2).join(', ')}</div>`).join('');place(sp)})
+        .catch(()=>{if(cur!==sp)return;body.innerHTML='<div class="trErr">แปลไม่ได้ในตอนนี้ (ต้องต่อเน็ต)</div>';place(sp)});
+      const so=pop.querySelector('.trSenOut');
+      pop.querySelector('.trSen').onclick=e=>{const sen=sentenceOf(sp);e.target.style.display='none';so.innerHTML='<span class="trLoad">กำลังแปลประโยค…</span>';place(sp);
+        fetchTr(sen).then(o=>{so.innerHTML=`<div class="trEn">${esc2(sen)}</div><div class="trMain">${esc2(o.main)}</div>`;place(sp)}).catch(()=>{so.innerHTML='<div class="trErr">แปลไม่ได้ในตอนนี้ (ต้องต่อเน็ต)</div>'})};
+    };
+    xb.addEventListener('click',e=>{
+      const sp=e.target.closest&&e.target.closest('.tw');
+      if(!sp){if(!e.target.closest('#trPop'))closePop();return}
+      if(sp.closest('.opt')&&!optOn())return;
+      e.preventDefault();e.stopPropagation();
+      if(cur===sp){closePop();return}
+      if(cur)cur.classList.remove('tw-on');cur=sp;sp.classList.add('tw-on');render(sp,sp.textContent.replace(/^['’-]+|['’-]+$/g,''));
+    },true);
+    document.addEventListener('click',e=>{if(pop.classList.contains('on')&&!e.target.closest('#trPop')&&!e.target.closest('.tw'))closePop()});
+    addEventListener('scroll',()=>{if(pop.classList.contains('on')&&cur)place(cur)},{passive:true});
+    addEventListener('resize',()=>{if(cur)place(cur)});
+    new MutationObserver(()=>{closePop();wrap()}).observe(xb,{childList:true});
+    wrap();
+  }
 }
 /* --- hero: meteors, word rotate, marquee --- */
 const land=$('.land');
