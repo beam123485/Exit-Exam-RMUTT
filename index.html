@@ -579,6 +579,38 @@ body::after{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;
 .hintBox b{color:var(--blue)}
 .hintBox .evi{margin-top:5px;color:var(--mute);font-size:14px}
 #hintB:disabled{opacity:.6}
+
+body.trkLock{overflow:hidden}
+#trk{position:fixed;inset:0;z-index:95;background:rgba(6,5,20,.72);backdrop-filter:blur(6px);display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s}
+#trk.on{opacity:1;visibility:visible}
+#trk .trkBox{position:relative;width:min(720px,100%);height:min(92vh,100%);overflow:auto;background:var(--paper);color:var(--ink);border:1.5px solid var(--line);border-radius:22px 22px 0 0;padding:0 16px 24px;transform:translateY(24px);transition:transform .3s cubic-bezier(.2,.9,.3,1);align-self:end;overscroll-behavior:contain}
+@media(min-width:760px){#trk .trkBox{border-radius:22px;align-self:center;height:min(88vh,860px)}}
+#trk.on .trkBox{transform:none}
+#trk .trkTop{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:14px 0 8px;background:var(--paper)}
+#trk h2{margin:0;font-size:22px}
+#trk .trkX{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:16px}
+#trk .trkSub{margin:0 0 10px;color:var(--mute);font-size:14px}
+#trk .trkChips{position:sticky;top:58px;z-index:2;background:var(--paper);display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:none}
+#trk .trkChips button{flex:none;border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px;white-space:nowrap}
+#trk .trkChips button.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+#trk details{border:1.5px solid var(--line);border-radius:16px;margin:0 0 10px;background:color-mix(in srgb,var(--paper) 92%,var(--blue) 3%)}
+#trk summary{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+#trk summary::-webkit-details-marker{display:none}
+#trk summary .ic{font-size:24px;width:34px;text-align:center}
+#trk summary b{display:block;font-size:16px}
+#trk summary small{display:block;color:var(--mute);font-size:13.5px;margin-top:2px}
+#trk summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--mute);transition:transform .2s}
+#trk details[open] summary::after{transform:rotate(90deg)}
+#trk ul{margin:0;padding:2px 16px 10px 32px;line-height:1.6;font-size:15px}
+#trk li{margin:7px 0}
+#trk code{background:color-mix(in srgb,var(--blue) 14%,transparent);padding:1px 6px;border-radius:6px;font-size:13.5px;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:normal}
+#trk li i{font-style:normal;color:var(--mute)}
+#trk .trkVid{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:4px 14px 14px}
+#trk .trkVid span{font-weight:700;font-size:14px;margin-right:2px}
+#trk .trkVid a{font-size:13.5px;text-decoration:none;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:5px 11px}
+#trk .trkVid a:hover{border-color:var(--blue)}
+#trk .trkFoot{margin:14px 0 0;font-size:12.5px;color:var(--mute);text-align:center}
+.trkBtn{border-style:solid}
 </style>
 <script src="config.js"></script>
 <script src="bank.js"></script>
@@ -682,8 +714,9 @@ function pickReading(pool,n){
   return out;
 }
 function avgSeen(qs){return qs.reduce((s,q)=>s+seenN(q.id),0)/qs.length}
+let POOLF=null;
 function pick(sec,n,filter){
-  let pool=BANK.filter(q=>q.s===sec&&(!filter||filter(q)));
+  let pool=BANK.filter(q=>q.s===sec&&(!filter||filter(q))&&(!POOLF||POOLF(q)));
   if(!pool.length)return[];
   const out=sec==='R'?pickReading(pool,n):pickSimple(pool,n);
   return sec==='R'?out:shuf(out);
@@ -692,12 +725,13 @@ function mkItems(qs){return qs.map(q=>({id:q.id,o:shuf([0,1,2,3])}))}
 
 /* ---------- start ---------- */
 function start(cfg){
-  let qs=[];
+  let qs=[];POOLF=cfg.set==='orig'?(q=>q.o):null;
   if(cfg.mode==='full') ORDER.forEach(s=>{if(s==='L'){qs.push(...shuf([...pick('L',6,q=>q.t==='Tricky'),...pick('L',14,q=>q.t!=='Tricky')]))}else qs.push(...pick(s,SEC[s].full))});
   else if(cfg.mode==='sec') qs=pick(cfg.sec,cfg.n,cfg.filter==='tricky'?q=>q.t==='Tricky':cfg.orig?q=>q.o:null);
-  else if(cfg.mode==='quick') ORDER.forEach(s=>qs.push(...pick(s,4)));
+  else if(cfg.mode==='quick') ORDER.forEach(s=>qs.push(...pick(s,POOLF?5:4)));
   else if(cfg.mode==='orig') ORDER.forEach(s=>qs.push(...pick(s,99,q=>q.o)));
-  else if(cfg.mode==='wrong'){const ids=Object.keys(st.wrong).map(Number);qs=ORDER.flatMap(s=>shuf(ids.map(i=>byId[i]).filter(q=>q&&q.s===s))).slice(0,cfg.n||40)}
+  else if(cfg.mode==='wrong'){const ids=Object.keys(st.wrong).map(Number);qs=ORDER.flatMap(s=>shuf(ids.map(i=>byId[i]).filter(q=>q&&q.s===s&&(!POOLF||POOLF(q))))).slice(0,cfg.n||40)}
+  POOLF=null;
   if(!qs.length){toast('ยังไม่มีข้อให้ทำในโหมดนี้');return}
   if(cfg.practice==null)cfg.practice=!!st.pref.reveal;
   const limit=cfg.mode==='full'?cfg.limit*60:(cfg.practice?0:Math.round(qs.length*72));
@@ -749,18 +783,33 @@ const KINDS=[
  {k:'full',ic:'100',c:'var(--blue)',t:'จำลองสอบจริง 100 ข้อ',d:'ครบ 5 พาร์ทตามสัดส่วนข้อสอบจริง จับเวลา',badge:'ติดอันดับ'},
  {k:'sec',ic:'5',c:'var(--G)',t:'ฝึกทีละพาร์ท',d:'เลือกพาร์ทและจำนวนข้อเอง'},
  {k:'quick',ic:'20',c:'var(--V)',t:'ฝึกด่วน 20 ข้อ',d:'คละทุกพาร์ท พาร์ทละ 4 ข้อ ใช้เวลาไม่นาน'},
- {k:'special',ic:'★',c:'var(--C)',t:'โหมดพิเศษ',d:'ทบทวนข้อที่เคยผิด · ฟังโจทย์หลอก · ข้อจากชีท'}];
+ {k:'special',ic:'★',c:'var(--C)',t:'โหมดพิเศษ',d:'ทบทวนข้อที่เคยผิด · ฟังโจทย์หลอก · ตั้งค่าเสียง'}];
+const KINDS_O=[
+ {k:'origall',ic:'146',c:'var(--blue)',t:'ทำครบทั้ง 146 ข้อ',d:'ครบทุกข้อจากชีทเดิม เรียงตามพาร์ท'},
+ {k:'sec',ic:'4',c:'var(--G)',t:'ฝึกทีละพาร์ท',d:'เลือกพาร์ทและจำนวนข้อจากชีทเดิม'},
+ {k:'quick',ic:'20',c:'var(--V)',t:'ฝึกด่วน 20 ข้อ',d:'คละทุกพาร์ท พาร์ทละ 5 ข้อ จากชีทเดิม'},
+ {k:'special',ic:'★',c:'var(--C)',t:'ทบทวนข้อที่เคยผิด',d:'เฉพาะข้อผิดที่มาจากชีทเดิม'}];
 const SPECIAL=[
  {k:'wrong',ic:'✗',c:'var(--red)',t:'ทบทวนข้อที่เคยผิด',d:()=>{const n=Object.keys(st.wrong).length;return n?`${n} ข้อรอทบทวน`:'ยังไม่มีข้อผิดสะสม'}},
  {k:'tricky',ic:'🎧',c:'var(--L)',t:'ฝึกฟังโจทย์หลอก',d:()=>`${BANK.filter(q=>q.t==='Tricky').length} ข้อ · ตีความ เปลี่ยนใจ คำนวณ`},
- {k:'orig',ic:'📄',c:'var(--ink)',t:'เฉพาะข้อจากชีทเดิม',d:()=>`ทำครบ ${BANK.filter(q=>q.o).length} ข้อจากเอกสารต้นฉบับ`},
  {k:'voice',ic:'⚙',c:'var(--mute)',t:'ตั้งค่าเสียงพาร์ทฟัง',d:()=>'เลือกสำเนียง/ความเร็วที่ฟังง่าย'}];
-function wzSteps(){const k=W.kind;const sub=k==='sec'||k==='special';return['ชื่อ','โหมด',...(sub?[k==='sec'?'พาร์ท':'เลือก']:[]),'ตั้งค่า']}
-function wzIndex(){return W.step===1?0:W.step===2?1:W.step===3?2:(wzSteps().length-1)}
+function wzSteps(){const k=W.kind;const sub=k==='sec'||(k==='special'&&W.set!=='orig');return['ชื่อ','ชุดข้อสอบ','โหมด',...(sub?[k==='sec'?'พาร์ท':'เลือก']:[]),'ตั้งค่า']}
+function wzIndex(){return W.step===1?0:W.step==='B'?1:W.step===2?2:W.step===3?3:(wzSteps().length-1)}
 function stepper(){const L=wzSteps(),cur=wzIndex();return`<div class="steps">${L.map((x,i)=>`<span class="${i===cur?'on':i<cur?'done':''}"><i>${i<cur?'✓':i+1}</i>${x}</span>`).join('<b>›</b>')}</div>`}
 function oc(o,attr){return`<button class="oc" style="--c:${o.c}" ${attr}><span class="ic">${o.ic}</span><span><b>${o.t}</b><span class="d">${typeof o.d==='function'?o.d():o.d}</span></span>${o.badge?`<span class="badge">${o.badge}</span>`:''}</button>`}
+const NORIG=()=>BANK.filter(q=>q.o).length;
+const poolOK=q=>W.set==='orig'?q.o:true;
 function renderWiz(){
   const z=$('#wz');let h='';
+  if(W.step===2&&!W.set)W.step='B';
+  if(W.step==='B'){
+    h=stepper()+`<h1>เลือกชุดข้อสอบ</h1><p class="sub">เลือกชุดที่อยากทำ แล้วค่อยเลือกรูปแบบการทำในขั้นต่อไป</p>
+    <div class="opt2">${oc({ic:'🗂',c:'var(--blue)',t:'คลังข้อสอบรวม',d:`${BANK.length.toLocaleString('en-US')} ข้อ · ครบ 5 พาร์ท รวมพาร์ทฟัง · จำลองสอบจริง 100 ข้อได้`,badge:'ติดอันดับ'},'data-set="all"')}
+    ${oc({ic:'📄',c:'var(--C)',t:'ข้อสอบชีทเดิม',d:`${NORIG()} ข้อ จากเอกสารต้นฉบับ · คำศัพท์ ไวยากรณ์ บทสนทนา การอ่าน (ไม่มีพาร์ทฟัง)`},'data-set="orig"')}</div>
+    <div class="wzAct"><button class="btn ghost" data-go="home">‹ หน้าแรก</button></div>`;
+    z.innerHTML=h;bindGo(z);
+    z.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{W.set=b.dataset.set;st.pref.set=W.set;save();W.kind=null;W.step=2;renderWiz()});
+    return}
   if(W.step===1){
     h=stepper()+`<h1>ใส่ชื่อของคุณ</h1><p class="sub">ไม่ต้องสมัครสมาชิก ชื่อนี้จะแสดงในตารางอันดับให้ทุกคนเห็น</p>
     <form id="nmF"><input class="nameIn" id="nmI" maxlength="30" autocomplete="nickname" placeholder="เช่น ทิว ราชาหมูกรอบ POWER37" value="${esc(st.pref.name||'')}" aria-label="ชื่อที่แสดง">
@@ -774,14 +823,15 @@ function renderWiz(){
     return}
   if(W.step===2){
     h=stepper()+`<h1>สวัสดี ${esc(st.pref.name)} 👋</h1><p class="sub">เลือกรูปแบบที่อยากทำ <button class="tipBtn" style="margin:0 0 0 6px;min-height:34px" id="chN">เปลี่ยนชื่อ</button></p>
-    <div class="opt2">${KINDS.map(o=>oc(o,`data-k="${o.k}"`)).join('')}</div>
-    <div class="wzAct"><button class="btn ghost" data-go="home">‹ หน้าแรก</button></div>`;
-    z.innerHTML=h;bindGo(z);$('#chN').onclick=()=>{W.step=1;renderWiz()};
-    z.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{W.kind=b.dataset.k;W.step=(W.kind==='sec'||W.kind==='special')?3:4;
+    <div class="opt2">${(W.set==='orig'?KINDS_O:KINDS).map(o=>oc(o,`data-k="${o.k}"`)).join('')}</div>
+    <p class="small muted" style="margin:10px 0 0">ชุดที่เลือก: <b>${W.set==='orig'?'ข้อสอบชีทเดิม '+NORIG()+' ข้อ':'คลังข้อสอบรวม '+BANK.length.toLocaleString('en-US')+' ข้อ'}</b></p>
+    <div class="wzAct"><button class="btn ghost" id="chS">‹ เปลี่ยนชุดข้อสอบ</button></div>`;
+    z.innerHTML=h;bindGo(z);$('#chN').onclick=()=>{W.step=1;renderWiz()};$('#chS').onclick=()=>{W.set=null;W.step='B';renderWiz()};
+    z.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{W.kind=b.dataset.k;if(W.set==='orig'&&W.kind==='special'){if(!Object.keys(st.wrong).length){toast('ยังไม่มีข้อผิดสะสม ลองทำข้อสอบก่อน');return}W.sp='wrong';W.step=4}else W.step=(W.kind==='sec'||W.kind==='special')?3:4;
       W.reveal=W.kind==='full'?0:(st.pref.reveal?1:0);W.limit=W.limit||120;W.n=W.n||20;renderWiz()});return}
   if(W.step===3){
     if(W.kind==='sec'){
-      h=stepper()+`<h1>เลือกพาร์ท</h1><p class="sub">สอบจริงมีทั้งหมด 100 ข้อ แบ่งตามนี้</p><div class="opt2">${ORDER.map(s=>oc({ic:SEC[s].e[0],c:cv(s),t:SEC[s].n+' · '+SEC[s].e,d:`${BANK.filter(q=>q.s===s).length} ข้อในคลัง · สอบจริง ${SEC[s].full} ข้อ`},`data-s="${s}"`)).join('')}</div>`;
+      h=stepper()+`<h1>เลือกพาร์ท</h1><p class="sub">${W.set==='orig'?'เลือกพาร์ทที่อยากฝึกจากข้อสอบชีทเดิม':'สอบจริงมีทั้งหมด 100 ข้อ แบ่งตามนี้'}</p><div class="opt2">${ORDER.filter(s=>BANK.some(q=>q.s===s&&poolOK(q))).map(s=>oc({ic:SEC[s].e[0],c:cv(s),t:SEC[s].n+' · '+SEC[s].e,d:`${BANK.filter(q=>q.s===s&&poolOK(q)).length} ข้อ${W.set==='orig'?'ในชีทเดิม':'ในคลัง · สอบจริง '+SEC[s].full+' ข้อ'}`},`data-s="${s}"`)).join('')}</div>`;
     }else{
       h=stepper()+`<h1>โหมดพิเศษ</h1><p class="sub">เลือกสิ่งที่อยากฝึก</p><div class="opt2">${SPECIAL.map(o=>oc(o,`data-x="${o.k}"`)).join('')}</div>`;
     }
@@ -794,29 +844,31 @@ function renderWiz(){
   // step 4: options
   const k=W.kind;let title='',sum='';
   if(k==='full'){title='จำลองสอบจริง 100 ข้อ';sum='ฟัง 20 · คำศัพท์ 15 · ไวยากรณ์ 15 · บทสนทนา 20 · การอ่าน 30'}
-  if(k==='quick'){title='ฝึกด่วน 20 ข้อ';sum='คละ 5 พาร์ท พาร์ทละ 4 ข้อ'}
-  if(k==='sec'){title=SEC[W.sec].n+' · '+SEC[W.sec].e;sum=`${BANK.filter(q=>q.s===W.sec).length} ข้อในคลัง`}
+  if(k==='quick'){title='ฝึกด่วน 20 ข้อ';sum=W.set==='orig'?'คละ 4 พาร์ท พาร์ทละ 5 ข้อ จากชีทเดิม':'คละ 5 พาร์ท พาร์ทละ 4 ข้อ'}
+  if(k==='origall'){title='ทำครบทั้ง '+NORIG()+' ข้อ';sum='ข้อสอบชีทเดิมทุกข้อ เรียงตามพาร์ท'}
+  if(k==='sec'){title=SEC[W.sec].n+' · '+SEC[W.sec].e;sum=`${BANK.filter(q=>q.s===W.sec&&poolOK(q)).length} ข้อ${W.set==='orig'?'ในชีทเดิม':'ในคลัง'}`}
   if(k==='special'){const o=SPECIAL.find(x=>x.k===W.sp);title=o.t;sum=o.d()}
   h=stepper()+`<h1>${esc(title)}</h1><p class="sub">${esc(sum)}</p>`;
   if(k==='full')h+=`<div class="grp"><label>เวลาสอบ</label><div class="chips">${[[90,'90 นาที'],[120,'120 นาที'],[150,'150 นาที'],[0,'ไม่จับเวลา']].map(([v,l])=>`<button class="chip ${W.limit===v?'on':''}" data-l="${v}">${l}</button>`).join('')}</div></div>`;
-  if(k==='sec'||(k==='special'&&W.sp==='tricky'))h+=`<div class="grp"><label>จำนวนข้อ</label><div class="chips">${[10,20,30,50].map(x=>`<button class="chip ${W.n===x?'on':''}" data-n="${x}">${x} ข้อ</button>`).join('')}</div></div>`;
-  if(k==='sec'&&BANK.some(q=>q.s===W.sec&&q.o))h+=`<div class="grp"><label>ชุดข้อ</label><div class="chips"><button class="chip ${!W.orig?'on':''}" data-o="0">คลังทั้งหมด</button><button class="chip ${W.orig?'on':''}" data-o="1">เฉพาะข้อจากชีท</button></div></div>`;
+  if(k==='sec'||(k==='special'&&W.sp==='tricky'))h+=`<div class="grp"><label>จำนวนข้อ</label><div class="chips">${(W.set==='orig'&&k==='sec'?[10,20,99]:[10,20,30,50]).map(x=>`<button class="chip ${W.n===x?'on':''}" data-n="${x}">${x===99?'ทั้งพาร์ท':x+' ข้อ'}</button>`).join('')}</div></div>`;
   h+=`<div class="grp"><label>โหมดเฉลย</label><div class="chips"><button class="chip ${W.reveal?'':'on'}" data-r="0">เฉลยตอนส่ง (เหมือนสอบจริง)</button><button class="chip ${W.reveal?'on':''}" data-r="1">เฉลยทันทีทีละข้อ</button></div>`;
   if(k==='full')h+=W.reveal?`<div class="warnLb" style="background:var(--redBg)">โหมดเฉลยทันทีจะไม่นับเข้าอันดับสอบเต็ม (ยังนับคะแนนสะสม)</div>`:`<div class="warnLb" style="background:var(--okBg)">ชุดนี้นับเข้าอันดับสอบเต็มในชื่อ <b>${esc(st.pref.name)}</b></div>`;
   h+=`</div><div class="wzAct"><button class="btn ghost" id="wBack">‹ ย้อนกลับ</button><button class="btn pri" id="wGo">เริ่มทำข้อสอบ</button></div>`;
   z.innerHTML=h;
-  $('#wBack').onclick=()=>{W.step=(k==='sec'||k==='special')?3:2;renderWiz()};
+  $('#wBack').onclick=()=>{W.step=(k==='sec'||(k==='special'&&W.set!=='orig'))?3:2;renderWiz()};
   z.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{W.limit=+b.dataset.l;renderWiz()});
   z.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{W.n=+b.dataset.n;renderWiz()});
   z.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{W.orig=b.dataset.o==='1';renderWiz()});
   z.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{W.reveal=+b.dataset.r;renderWiz()});
   $('#wGo').onclick=()=>{const p=!!W.reveal;st.pref.reveal=W.reveal;save();
+    const set=W.set==='orig'?'orig':null,pre=set?'ชีทเดิม · ':'';
     if(k==='full')start({mode:'full',limit:W.limit,practice:p,title:'จำลองสอบเต็ม'});
-    if(k==='quick')start({mode:'quick',practice:p,title:'ฝึกด่วน 20 ข้อ'});
-    if(k==='sec')start({mode:'sec',sec:W.sec,n:W.n,orig:W.orig,practice:p,title:`${SEC[W.sec].n} ${W.n} ข้อ${W.orig?' (ชีท)':''}`});
-    if(k==='special'){if(W.sp==='wrong')start({mode:'wrong',n:40,practice:p,title:'ทบทวนข้อที่เคยผิด'});
+    if(k==='origall')start({mode:'orig',set,practice:p,title:'ข้อสอบชีทเดิมทั้งชุด'});
+    if(k==='quick')start({mode:'quick',set,practice:p,title:pre+'ฝึกด่วน 20 ข้อ'});
+    if(k==='sec')start({mode:'sec',sec:W.sec,n:W.n,set,orig:!!set,practice:p,title:`${pre}${SEC[W.sec].n} ${W.n>=99?'ทั้งพาร์ท':W.n+' ข้อ'}`});
+    if(k==='special'){if(W.sp==='wrong')start({mode:'wrong',n:40,set,practice:p,title:pre+'ทบทวนข้อที่เคยผิด'});
       if(W.sp==='tricky')start({mode:'sec',sec:'L',n:W.n,filter:'tricky',practice:p,title:`ฟังโจทย์หลอก ${W.n} ข้อ`});
-      if(W.sp==='orig')start({mode:'orig',practice:p,title:'ข้อสอบจากชีทเดิม'})}};
+      }};
 }
 /* ---------- leaderboard ---------- */
 const LB=()=>(window.LEADERBOARD_URL||'').trim();
@@ -883,7 +935,7 @@ function renderQ(){
   h+=`<button class="tipBtn" id="tipB">💡 เทคนิค: ${esc(tipFor(q).t)}</button>`;
   if(!locked)h+=hintHTML(q,it,hl);
   if(locked){const ok=it.o[a]===0;h+=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'ถูกต้อง':'ยังไม่ถูก'}</b>${whyBlock(q,it.o[a],true)}</div>`}
-  $('#xBody').innerHTML=h;
+  $('#xBody').innerHTML=h;$('#xBody').dataset.qt=q.t;$('#xBody').dataset.qs=q.s;
   $('#xBody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
   const p=$('#play');if(p)p.onclick=()=>playL();$('#tipB').onclick=tipDlg;const hb=$('#hintB');if(hb)hb.onclick=()=>{const c=st.cur;c.hint=c.hint||{};if((c.hint[c.i]||0)>=3)return;if(!c.hintUsed&&c.mode==='full'&&!c.practice)toast('ใช้คำใบ้แล้ว ชุดนี้จะไม่นับอันดับสอบเต็ม');c.hintUsed=1;c.hint[c.i]=(c.hint[c.i]||0)+1;save();renderQ()};const vs=$('#vset');if(vs)vs.onclick=voiceDlg;
   $('#xFlag').classList.toggle('flagOn',!!c.flag[c.i]);
@@ -994,7 +1046,7 @@ function renderResult(rec,fromHist){
     ${q.p?`<details><summary>ดูบทความ</summary><div>${esc(PAS[q.p].text)}</div></details>`:''}</div>`}).join('')||'<div class="empty">ถูกทุกข้อ เยี่ยมมาก</div>'};
   list('x');
   $('#result').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{$('#result').querySelectorAll('[data-f]').forEach(z=>z.classList.toggle('on',z===b));list(b.dataset.f)});
-  $('#again').onclick=()=>{W={step:2};show('start')};
+  $('#again').onclick=()=>{W={step:2,set:st.pref.set||null};show('start')};
   const w=$('#wrongNow');if(w)w.onclick=()=>{const qs=rec.items.filter(x=>!x.ok).map(x=>byId[x.id]).filter(Boolean);
     st.cur={mode:'wrong',title:'ทบทวนข้อผิดจากชุดล่าสุด',practice:!!st.pref.reveal,items:mkItems(qs),ans:{},flag:{},plays:{},i:0,start:Date.now(),limit:0};save();show('exam');renderQ();tick()};
   bindGo($('#result'));
@@ -1316,6 +1368,177 @@ addEventListener('scroll',()=>{if(!spT)spT=requestAnimationFrame(spUp)},{passive
     new MutationObserver(()=>{closePop();wrap()}).observe(xb,{childList:true});
     wrap();
   }
+}
+/* --- quick memory tricks sheet --- */
+{
+  const Y=(l,id)=>[l,'https://www.youtube.com/watch?v='+id];
+  const T=[
+  {k:'strategy',ic:'🎯',t:'กลยุทธ์ทำข้อสอบ + วิธีจำให้ติด',hook:'ตัดช้อยส์ก่อนเดา · ทวนข้อผิดซ้ำ',m:['*'],p:[
+    "**ตัดก่อนเดา:** ข้อที่ไม่แน่ใจ ตัดตัวเลือกที่ผิดแน่ๆ ให้เหลือ 2 ข้อ แล้วค่อยเดา โอกาสถูกจาก 25% เป็น 50%",
+    "**ข้อง่ายก่อน:** ไวยากรณ์/คำศัพท์ไม่เกิน 30–40 วินาทีต่อข้อ กดธง ⚑ ข้อยากแล้วข้ามไปก่อน",
+    "**ไม่ปล่อยว่าง:** ข้อที่ไม่ตอบนับเป็นผิด 5 นาทีสุดท้ายเดาทุกข้อที่เหลือ",
+    "**จำสูตรทีละเรื่อง:** รอบละไม่เกิน 5 สูตร แล้วทำข้อสอบเรื่องนั้นทันที สมองจำสูตรที่ได้ใช้จริง",
+    "**ทวน 4 จังหวะ:** วันนี้ → พรุ่งนี้ → 3 วันถัดไป → 1 สัปดาห์ ใช้โหมด ‘ทบทวนข้อที่เคยผิด’ ช่วยได้เลย",
+    "**แต่งประโยคของตัวเอง:** จำสูตรด้วยประโยคตลกๆ เช่น The king eats crispy pork every day. ยิ่งตลกยิ่งจำ"],
+   v:[Y('ติว Exit Exam Part 1','yP2z1JYZbA4'),Y('ติว Exit Exam Part 2','uG_gEh915q4')]},
+  {k:'elim',ic:'✂️',t:'ทริคตัดช้อย (ตัดให้เหลือ 2)',hook:'ตัดข้อที่ผิดแน่ ๆ ก่อน แล้วค่อยเลือก',m:[],p:[
+    "**หลักใหญ่:** ไม่ต้องหาข้อที่ถูก ให้หา ‘ข้อที่ผิดแน่’ ทีละข้อ ตัดได้ 2 ข้อ เหลือ 2 ข้อค่อยตัดสินใจ",
+    "**ไวยากรณ์ — ดูคำบอกเวลาก่อน:** เห็น yesterday / ago / last → ตัดตัวเลือกที่เป็น V1 และ has/have + V3 ทิ้งทันที",
+    "**ไวยากรณ์ — ดูชนิดคำ:** ช่องว่างหลัง the / a / my ต้องเป็นนาม ตัดกริยากับ adv · หลัง be ต้องเป็น adj/V-ing/V3",
+    "**ไวยากรณ์ — Modal:** ตัวเลือกที่มี to / s / -ing หลัง can, should, must, will ตัดทิ้ง",
+    "**ไวยากรณ์ — ตัวเลือกเป็นรูปกริยา (go / goes / going / gone):** ตัดรูปที่ขัดกับประธานและกริยาช่วยหน้าช่องว่างก่อน",
+    "**ช่องว่าง 2 ช่อง (เช่น at / on):** เลือกช่องที่แน่ใจที่สุด ตัดตัวเลือกที่ช่องนั้นผิดทั้งหมด มักเหลือข้อเดียว",
+    "**ศัพท์:** ตัดคำที่ชนิดคำไม่ตรงช่อง · คำที่ความหมายสวนกับน้ำเสียงของประโยค (ประโยคดี → ตัดคำลบ) · คำที่ใช้คู่กับกริยาตัวนั้นไม่ได้",
+    "**Conversation — ตอบให้ตรงชนิดคำถาม:** ถามเวลาแต่ตอบสถานที่ → ตัด · Do you…? ตอบ Yes, I do (ไม่ใช่ Yes, I am) · ข้อที่ไม่สุภาพหรือขัดอารมณ์ผู้พูด → ตัด",
+    "**Reading — ตัดตัวเลือกที่:** ไม่มีในบทความ · ขัดกับบทความ · แคบ/กว้างเกินไป · มีคำสุดโต่ง (only, always, never, all)",
+    "**Reading — ‘ถูกครึ่งเดียว’ คือกับดัก:** ตัวเลือกที่ถูกแค่บางส่วนของข้อมูล = ผิด คำตอบต้องถูกทุกส่วน",
+    "**Listening — ระวังคำที่ได้ยินเป๊ะ ๆ:** ตัวเลือกที่ลอกคำจากบทพูดมักเป็นกับดัก คำตอบจริงมักถูกเปลี่ยนคำ (paraphrase)",
+    "**Listening — ตัวเลขที่ถูกแก้:** ถ้าผู้พูดแก้ตัวเลขหรือเปลี่ยนใจ ตัดตัวเลือกที่เป็นค่าเดิมทิ้ง",
+    "**ใช้ปุ่ม 🔎 ขอคำใบ้:** ในหน้าข้อสอบ คำใบ้ขั้น ② และ ③ จะตัดตัวเลือกที่ผิดให้ทีละข้อ ฝึกดูว่าเขาตัดเพราะอะไร"],
+   v:[Y('ติว Exit Exam Part 2 (เทคนิคตัดตัวเลือก)','uG_gEh915q4')]},
+  {k:'tense',ic:'⏱',t:'12 Tenses',hook:'3 เวลา × 4 แบบ · ดูคำบอกเวลา',m:['Tenses & Sentence structure'],p:[
+    "**สูตร 4 แบบ:** Simple = `V1 / V2 / will V1` · Continuous = `be + V-ing` · Perfect = `have/had + V3` · Perfect Continuous = `have/had been + V-ing`",
+    "**Present Simple:** every day, usually, always → The king eats crispy pork every day. (he/she/it + **s**)",
+    "**Present Continuous:** now, at the moment, Look!, Listen! → He is sleeping now.",
+    "**Present Perfect:** already, yet, just, ever, never, so far → `has/have + V3` (ห้ามใช้คู่กับ yesterday, ago)",
+    "**since / for:** `since` + จุดเวลา (since 2020) · `for` + ช่วงเวลา (for 3 years)",
+    "**Past Simple:** yesterday, last week, ago, in 2020 → V2 เสมอ (`did` มาแล้ว กริยากลับเป็น V1)",
+    "**Past Continuous:** while, at 8 p.m. yesterday → `was/were + V-ing`",
+    "**Past Perfect:** by the time, before → เหตุการณ์ที่เกิด **ก่อน** อีกเหตุการณ์ในอดีต (ใช้คู่กับ Past Simple)",
+    "**Future:** tomorrow, next week → `will + V1` · by + เวลาอนาคต → Future Perfect `will have + V3`",
+    "**กับดักยอดฮิต:** หลัง if / when / before / after / as soon as ที่พูดถึงอนาคต **ห้ามใส่ will** ใช้ Present Simple แทน"],
+   v:[Y('12 Tenses ครบในคลิปเดียว','2XbYNX9Anp0'),Y('สรุป 12 Tense ใน 8 นาที','Ge2zIUnGfmQ'),Y('12 Tense ใน 100 ประโยค','Hqd0COFAnak')]},
+  {k:'sv',ic:'🤝',t:'Subject–Verb Agreement',hook:'หาประธานจริงก่อน แล้วดูเอกพจน์/พหูพจน์',m:[],p:[
+    "**เอกพจน์ → V+s / is / was / has** · **พหูพจน์ → V / are / were / have**",
+    "**เอกพจน์เสมอ:** each, every, everyone, everybody, something, nobody, either, neither",
+    "**A and B = พหูพจน์** แต่ **A or B / neither A nor B** → ตามคำที่ ‘ใกล้กริยา’ ที่สุด",
+    "**ข้ามคำขยาย:** The box **of apples** is… ดูที่ประธานจริง (box) ไม่ใช่นามที่อยู่หลัง of",
+    "**There is / are:** ตามนามที่ตามหลัง · There are three books. / There is a book.",
+    "**เอกพจน์ที่หน้าตาเป็นพหูพจน์:** news, mathematics, physics · **พหูพจน์เสมอ:** people, police",
+    "**a number of + พหูพจน์** (หลายๆ) · **the number of + เอกพจน์** (จำนวนของ…)"],
+   v:[Y('ติวเข้ม Subject-Verb Agreement','MVCZgsHtHdg'),Y('SV Agreement จำง่าย','z6we8Cgn_go')]},
+  {k:'prep',ic:'📍',t:'Prepositions (in / on / at)',hook:'AT = จุด · ON = พื้นผิว/วัน · IN = ภายใน/ช่วงยาว',m:['Prepositions'],p:[
+    "**เวลา:** `at` + เวลาเป๊ะ (at 5, at noon, at night) · `on` + วัน/วันที่ (on Monday, on May 5) · `in` + เดือน/ปี/ช่วงวัน (in May, in 2025, in the morning)",
+    "**สถานที่:** `at` = จุด (at the bus stop, at home) · `on` = บนพื้นผิว (on the table, on the street) · `in` = ภายในพื้นที่ (in Bangkok, in the room)",
+    "**พาหนะ:** `on` bus / train / plane (ขึ้นได้ ยืนได้) · `in` car / taxi (นั่งในห้องแคบ) · `by` + พาหนะ (by bus) ไม่มี a/the",
+    "**by / until:** by 5 p.m. = ภายในไม่เกิน 5 โมง · until 5 p.m. = ต่อเนื่องจนถึง 5 โมง",
+    "**during + นาม / while + ประโยค:** during the class · while he was sleeping",
+    "**between 2 สิ่ง / among 3 สิ่งขึ้นไป**",
+    "**คำคู่ติดกัน:** good at · interested in · afraid of · depend on · different from · look forward **to + V-ing**"],
+   v:[Y('สูตรลัด in, on, at','zRQXN1t_52k'),Y('in, on, at เวลาและสถานที่','50EuVOWNbs4'),Y('รวบตึง Preposition','-8sS1laZ9RI')]},
+  {k:'ger',ic:'🔁',t:'Gerund / Infinitive',hook:'ทำจริงแล้ว → V-ing · ยังไม่ทำ/ตั้งใจ → to V',m:['Gerunds & Infinitives'],p:[
+    "**+ V-ing:** enjoy, mind, avoid, finish, keep, practice, suggest, consider, miss, imagine (จำ: *จบ เลี่ยง ชอบ ไม่ถือ → ing*)",
+    "**+ to V:** want, need, hope, plan, decide, expect, agree, refuse, promise, learn, would like (จำ: *อนาคต/ตั้งใจ → to*)",
+    "**หลัง preposition ใช้ V-ing เสมอ:** interested **in** doing · good **at** swimming · look forward **to** seeing",
+    "**make / let + คน + V1** (ไม่มี to) · **help + V1 หรือ to V** ได้ทั้งคู่",
+    "**stop + V-ing** = เลิกทำ · **stop + to V** = หยุดเพื่อไปทำ",
+    "**remember / forget + to V** = (ไม่)ลืมต้องทำ · **+ V-ing** = จำได้ว่าเคยทำ"],
+   v:[Y('Gerunds-Infinitives แบบฝึกหัด (เพลย์ลิสต์)','PLPA3mn3c0LvDaZb8XVjbhQ0K0TYFvI64b')],pl:true},
+  {k:'cond',ic:'🔀',t:'Conditionals (If-clause)',hook:'ยิ่งไกลความจริง tense ยิ่งถอยหลัง',m:['Conditionals'],p:[
+    "**Zero:** `If + V1, V1` → ความจริงทั่วไป If you heat ice, it melts.",
+    "**Type 1:** `If + V1, will + V1` → เป็นไปได้ในอนาคต If it rains, I will stay home.",
+    "**Type 2:** `If + V2, would + V1` → ตรงข้ามกับปัจจุบัน If I were you, I would go. (ใช้ **were** ทุกประธาน)",
+    "**Type 3:** `If + had + V3, would have + V3` → เสียดายอดีต If I had studied, I would have passed.",
+    "**ฝั่ง if ห้ามมี will/would** · ถ้าเห็น `had + V3` ใน if → ตอบ `would have + V3`",
+    "**กลับด้านได้:** Had I known = If I had known (ละ if แล้วสลับ had ขึ้นต้น)"],
+   v:[Y('สรุป If-Clause 3 แบบ (ครูดิว)','RhuelCjPQPc')]},
+  {k:'pass',ic:'🎯',t:'Passive Voice',hook:'ประธานโดนกระทำ → be + V3',m:[],p:[
+    "**สูตร:** `be + V3` แล้วเปลี่ยน be ตาม tense: is/are + V3 · was/were + V3 · will be + V3 · has/have been + V3 · is/are being + V3",
+    "**ถามตัวเอง:** ประธานเป็นคนทำ หรือ ‘โดนทำ’? โดนทำ → Passive · The cake **was eaten** by the king.",
+    "**ประธานเป็นสิ่งของที่ทำเองไม่ได้** (house, letter, window) มักเป็น Passive",
+    "**by + ผู้กระทำ** จะใส่หรือไม่ใส่ก็ได้ · กริยาที่ไม่มีกรรม (happen, arrive, die) ทำ Passive ไม่ได้",
+    "**ช่อง V3 สลับ V2:** ถ้าหน้าช่องว่างมี be → ต้องเป็น V3 เท่านั้น"],
+   v:[Y('ติว Passive Voice ละเอียดยิบ','brSsTU3sGgk'),Y('Active / Passive voice','1kIIv9Y2kyI')]},
+  {k:'rel',ic:'🔗',t:'Relative Clause',hook:'คน → who · สิ่ง → which · ของ → whose',m:[],p:[
+    "**who** = คน (เป็นประธาน) · **whom** = คน (เป็นกรรม) · **which** = สิ่งของ/สัตว์ · **that** = ได้ทั้งคนและสิ่ง",
+    "**whose + นาม** = ของใคร (The man whose car is red…) · **where** = สถานที่ · **when** = เวลา",
+    "**มีคอมมา ( , ) หน้าคำเชื่อม ห้ามใช้ that** · หลัง preposition ใช้ that ไม่ได้ (in which ✓)",
+    "**กริยาหลัง who/which ต้องตรงกับคำนามหน้ามัน** The boy who **lives** here / The boys who **live** here"],
+   v:[Y('Relative Pronoun เข้าใจง่าย','QW0lrAS4MN8'),Y('วิธีเลือก who, which, that','XM5RX0mM6bQ')]},
+  {k:'misc',ic:'🧩',t:'Comparisons · Modals · Adverbs of frequency',hook:'หมวดย่อยที่ออกบ่อย จำสูตรสั้นๆ',m:['Comparisons','Modal verbs','Adverbs of frequency',"Possessive 's",'Imperatives'],p:[
+    "**Comparative:** พยางค์เดียว + **-er** (taller) · 2 พยางค์ขึ้นไป **more + adj** (more beautiful) · ลงท้าย y → **-ier** (happier) · ตามด้วย **than**",
+    "**Superlative:** **the** + -est / the most + adj · ผิดบ่อย: good → better → **best** · bad → worse → **worst**",
+    "**as + adj ธรรมดา + as** (เท่ากัน) · **the + comparative, the + comparative** (ยิ่ง…ยิ่ง…)",
+    "**Modal + V1 เสมอ:** can, could, will, would, should, may, might, must → ห้ามมี to / s / -ing ตามหลัง",
+    "**Modal + have + V3:** should have = น่าจะทำ(แต่ไม่ได้ทำ) · must have = คงจะ… · can't have = ไม่น่าจะ…",
+    "**Adverb of frequency:** อยู่ **หน้ากริยาแท้ แต่หลัง be** (She **often** comes. / She is **often** late.) · always > usually > often > sometimes > rarely > never",
+    "**Possessive:** เอกพจน์ + 's (Tom's) · พหูพจน์ลงท้าย s + ' (students') · พหูพจน์ไม่ลง s + 's (children's)",
+    "**Imperative:** ขึ้นต้นด้วย V1 ไม่มีประธาน · ห้ามทำ → Don't + V1 · ชวน → Let's + V1"],
+   v:[]},
+  {k:'vocab',ic:'🔤',t:'คำศัพท์ + ชนิดของคำ (Word form)',hook:'ดูท้ายคำ + ดูตำแหน่งช่องว่าง',m:['Vocabulary'],p:[
+    "**เดาคำก่อนดูตัวเลือก:** อ่านทั้งประโยค เดาความหมาย/ชนิดคำของช่องว่างก่อน แล้วค่อยหาตัวเลือกที่ตรง",
+    "**ท้ายคำบอกชนิด:** นาม `-tion -ment -ness -ity -er/-or -ance/-ence` · กริยา `-ize -ify -en` · คุณศัพท์ `-ful -less -ous -ive -al -able -ic -y` · กริยาวิเศษณ์ `-ly`",
+    "**ตำแหน่งช่องว่าง:** หลัง a / the / my / his → **นาม** (หรือ adj + นาม) · หลัง be → **adj** · ขยายกริยา → **adv** · หลังประธาน → **กริยา**",
+    "**คำขึ้นต้นบอกความหมาย:** un- in- dis- = ตรงข้าม · re- = ซ้ำ · pre- = ก่อน",
+    "**จำเป็นกลุ่มคำ (collocation):** make a decision · do homework · take a photo · have a look",
+    "**ตัดตามน้ำเสียง:** ประโยคความหมายดี ตัดคำที่ความหมายลบ และกลับกัน"],
+   v:[Y('สรุป Part of Speech (ครูดิว)','SbQan3IYLog'),Y('Parts of Speech หน้าที่ของคำ','HNOCRLyNcl0')]},
+  {k:'conv',ic:'💬',t:'Conversation',hook:'ตอบให้ตรงคำถาม + ตรงน้ำเสียง',m:['Conversation'],p:[
+    "**Thank you** → You're welcome / No problem / My pleasure",
+    "**Sorry / I apologize** → That's all right / Never mind / No problem",
+    "**Would you like …?** → Yes, please. / No, thanks.",
+    "**Can / Could you …?** → Sure. / Certainly. / Sorry, I can't.",
+    "**Do you mind if I …?** → **Not at all** (ไม่รังเกียจ = อนุญาต) · ปฏิเสธ → I'd rather you didn't.",
+    "**How about … ? / Why don't we …?** → Good idea. / Sounds great.",
+    "**What's wrong?** → ตอบอาการ (I have a headache.) · **Congratulations!** → Thank you.",
+    "**ตัดช้อยส์:** ตอบไม่ตรงชนิดคำถาม (ถามเวลาแต่ตอบสถานที่) · น้ำเสียงไม่สุภาพ · เดาสถานการณ์ก่อน (ร้านอาหาร โรงแรม ร้านค้า)"],
+   v:[Y('เทคนิค Conversation พาร์ทที่ง่ายที่สุด','7X6BZAK-8AM'),Y('ติว Conversation 1','SK0GtZWbjJ8')]},
+  {k:'read',ic:'📖',t:'Reading',hook:'อ่านคำถามก่อน · คำตอบคือ paraphrase',m:['Reading'],p:[
+    "**อ่านคำถามก่อนบทความ** แล้วสแกนหา keyword ในบทความ ไม่ต้องแปลทุกคำ",
+    "**Main idea:** ดูประโยคแรกและประโยคสุดท้ายของย่อหน้า · ตัวเลือกที่แคบเกินไป/กว้างเกินไป/ไม่มีในบทความ → ตัด",
+    "**กับดัก:** ตัวเลือกที่ลอกคำจากบทความเป๊ะๆ มักเป็นกับดัก · คำตอบจริงมักถูกเปลี่ยนคำ (paraphrase)",
+    "**คำสุดโต่ง** (only, always, never, all, must) มักผิด · คำนุ่มนวล (some, often, may) มักถูก",
+    "**Reference (it / they / this):** ย้อนหานามก่อนหน้า แล้วลองแทนค่าอ่านดู",
+    "**Inference:** ต้องมีหลักฐานในเนื้อความรองรับ ไม่ใช่เดาจากความรู้ของตัวเอง",
+    "**ศัพท์ในบริบท:** ดูประโยครอบๆ คำนั้น ไม่ใช่ความหมายแรกในพจนานุกรม"],
+   v:[Y('เทคนิคจับใจความสำคัญ','KdqNS-vErGE'),Y('ฝึกทำโจทย์ Reading จากพื้นฐาน','DbeYOFdDQmc'),Y('เทคนิค Reading Passage ในคลิปเดียว','da3LYGQ-Mic')]},
+  {k:'listen',ic:'🎧',t:'Listening',hook:'อ่านตัวเลือกก่อนฟัง · จับคำหลัง but',m:['Announcement','Best response','Short dialogue','Short talk','Tricky'],p:[
+    "**อ่านคำถามและตัวเลือกก่อนกดฟัง** จะรู้ว่าต้องจับอะไร (เวลา ราคา สถานที่ เหตุผล)",
+    "**ตัวเลข:** -teen เน้นท้าย (thirTEEN 13) · -ty เน้นหน้า (THIRty 30) จดทันทีที่ได้ยิน",
+    "**but / actually / however / in fact:** ข้อมูลจริงอยู่ **หลัง** คำเหล่านี้",
+    "**ผู้พูดเปลี่ยนใจ:** ตัวเลือกที่ได้ยินก่อนมักเป็นกับดัก ให้ยึดสิ่งที่ตัดสินใจสุดท้าย",
+    "**Best response:** ดูคำถามต้นประโยค Where → สถานที่ · When → เวลา · How long → ระยะเวลา · Why → เหตุผล",
+    "**คำตอบมักถูก paraphrase:** ได้ยิน pouring → ตัวเลือกเขียน raining heavily",
+    "**กดฟังซ้ำได้ไม่จำกัด** ในเว็บนี้ ใช้ฟังรอบแรกจับภาพรวม รอบสองจับตัวเลข"],
+   v:[]}
+  ];
+  const esc3=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const fmt=s=>esc3(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\*(.+?)\*/g,'<i>$1</i>');
+  const sh=document.createElement('div');sh.id='trk';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','ทริคจำเร็ว');
+  sh.innerHTML=`<div class="trkBox"><div class="trkTop"><h2>⚡ ทริคจำเร็ว</h2><button type="button" class="trkX" aria-label="ปิด">✕</button></div>
+  <p class="trkSub">สูตรสั้นๆ จำง่าย ใช้ได้จริงตอนทำข้อสอบ แตะหัวข้อเพื่อเปิดอ่าน</p>
+  <div class="trkChips">${T.map(x=>`<button type="button" data-k="${x.k}">${x.ic} ${esc3(x.t.split(' (')[0].split(' · ')[0])}</button>`).join('')}</div>
+  <div class="trkList">${T.map(x=>`<details id="trk-${x.k}"><summary><span class="ic">${x.ic}</span><span><b>${esc3(x.t)}</b><small>${esc3(x.hook)}</small></span></summary><ul>${x.p.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul>${x.v.length?`<div class="trkVid"><span>🎬 ${x.pl?'เพลย์ลิสต์':'คลิปแนะนำ'}</span>${x.v.map(([l,u])=>`<a href="${u.startsWith('http')?u:'https://www.youtube.com/watch?v='+u}" target="_blank" rel="noopener noreferrer">${esc3(l)}</a>`).join('')}</div>`:''}</details>`).join('')}</div>
+  <p class="trkFoot">คลิปอ้างอิงจาก YouTube บางคลิปเป็นของสถาบันอื่น เนื้อหาไวยากรณ์ใช้ร่วมกันได้</p></div>`;
+  document.body.appendChild(sh);
+  // fix playlist URL
+  sh.querySelectorAll('a[href*="watch?v=PLPA3"]').forEach(a=>a.href='https://www.youtube.com/playlist?list=PLPA3mn3c0LvDaZb8XVjbhQ0K0TYFvI64b');
+  const box=sh.querySelector('.trkBox');
+  const open=k=>{
+    sh.classList.add('on');document.body.classList.add('trkLock');
+    sh.querySelectorAll('details').forEach(d=>d.open=false);
+    const d=k&&sh.querySelector('#trk-'+k);
+    if(d){d.open=true;setTimeout(()=>{box.scrollTo({top:d.offsetTop-120,behavior:'smooth'})},60)}else box.scrollTop=0;
+    sh.querySelectorAll('.trkChips button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  };
+  const close=()=>{sh.classList.remove('on');document.body.classList.remove('trkLock')};
+  sh.querySelector('.trkX').onclick=close;
+  sh.addEventListener('click',e=>{if(e.target===sh)close()});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&sh.classList.contains('on'))close()});
+  sh.querySelectorAll('.trkChips button').forEach(b=>b.onclick=()=>open(b.dataset.k));
+  const topicFor=xb=>{const t=xb&&xb.dataset.qt,s=xb&&xb.dataset.qs;let m=T.find(x=>x.m.includes(t));if(!m&&s)m=T.find(x=>(x.k==='vocab'&&s==='V')||(x.k==='conv'&&s==='C')||(x.k==='read'&&s==='R')||(x.k==='listen'&&s==='L'));return m?m.k:'strategy'};
+  const mk=(id,label,fn,cls)=>{const b=document.createElement('button');b.type='button';b.id=id;b.className=cls;b.textContent=label;b.onclick=fn;return b};
+  const inject=()=>{
+    const xb=$('#xBody');
+    if(xb&&!xb.querySelector('#trkQ')){const tb=xb.querySelector('#hintB')||xb.querySelector('#tipB');
+      if(tb)tb.before(mk('trkQ','⚡ ทริคจำเร็วของข้อนี้',()=>open(topicFor(xb)),'tipBtn trkBtn'))}
+    const cta=document.querySelector('#home .landCta');
+    if(cta&&!cta.querySelector('#trkH'))cta.appendChild(mk('trkH','⚡ ทริคจำเร็ว',()=>open(),'btn'));
+    const tp=document.querySelector('#tips .tips');
+    if(tp&&!tp.querySelector('#trkT')){const h=tp.querySelector('.tnav');const b=mk('trkT','⚡ ทริคจำเร็ว: สูตรสั้นๆ จำง่าย ทุกหมวด',()=>open(),'btn pri');b.style.margin='14px 0 4px';(h||tp.firstChild).before?(h||tp.firstChild).before(b):tp.prepend(b)}
+  };
+  ['#xBody','#home','#tips'].forEach(s=>{const el=$(s);if(el)new MutationObserver(inject).observe(el,{childList:true,subtree:s!=='#xBody'})});
+  inject();
 }
 /* --- hero: meteors, word rotate, marquee --- */
 const land=$('.land');
