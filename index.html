@@ -571,6 +571,14 @@ body::after{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;
 #trPop .trSen{margin-top:10px;border:1.5px dashed var(--line);background:none;color:var(--ink);border-radius:10px;min-height:38px;padding:6px 12px;font-weight:600;width:100%}
 #trPop .trEn{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 #trPop .trSenOut .trMain{font-size:16px;margin-top:4px}
+
+.opt.elim{opacity:.42}
+.opt.elim>span:last-child{text-decoration:line-through;text-decoration-thickness:1.5px}
+.hintBox{margin-top:10px;padding:12px 14px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--blue) 35%,var(--line));background:color-mix(in srgb,var(--blue) 8%,transparent);line-height:1.55;font-size:15px}
+.hintBox>div+div{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.hintBox b{color:var(--blue)}
+.hintBox .evi{margin-top:5px;color:var(--mute);font-size:14px}
+#hintB:disabled{opacity:.6}
 </style>
 <script src="config.js"></script>
 <script src="bank.js"></script>
@@ -840,7 +848,7 @@ function renderRank(){
     const mi=R.findIndex(r=>r.id===myId()&&r.name===st.pref.name);
     b.innerHTML=pod+R.map((r,i)=>rankRow(r,i,rkBoard)).join('')+`<p class="small muted" style="margin-top:10px">ผู้เล่นทั้งหมด ${d.players} คน${mi>=0?` · คุณอยู่อันดับ ${mi+1}`:''}</p>`});
 }
-function lbPayload(rec,c){return{name:st.pref.name,uid:st.pref.uid,mode:rec.mode,title:rec.title,score:rec.score,total:rec.total,dur:rec.dur,reveal:rec.practice?1:0,t:rec.t}}
+function lbPayload(rec,c){return{name:st.pref.name,uid:st.pref.uid,mode:rec.mode,title:rec.title,score:rec.score,total:rec.total,dur:rec.dur,reveal:(rec.practice||(c&&c.hintUsed))?1:0,t:rec.t}}
 let lbState=null;
 function lbSubmit(rec,c){if(!st.pref.name||!st.pref.uid){lbState='noname';return}
   if(!LB()){lbState='off';return}
@@ -867,19 +875,32 @@ function renderQ(){
     ${c.practice&&a!=null?`<div class="script">${esc(q.sc.split(' / ').join('\n'))}</div>`:''}</div>`}
   const qt=s==='L'&&q.q==='Choose the best response.'?'ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด':q.q;
   h+=`<div class="qtext">${qBlank(qt)}</div><div class="opts">`;
-  it.o.forEach((oi,k)=>{let cls='';if(a===k)cls='sel';
+  const hl=(c.hint&&c.hint[c.i])||0,EL=locked?[]:hintElim(q,hl);
+  it.o.forEach((oi,k)=>{let cls='';if(a===k)cls='sel';if(EL.includes(oi))cls+=' elim';
     if(locked){if(oi===0)cls='right';else if(a===k)cls='wrong'}
     h+=`<button class="opt ${cls}" data-k="${k}" ${locked?'disabled':''}><span class="b">${'ABCD'[k]}</span><span>${esc(q.a[oi])}</span></button>`});
   h+='</div>';
   h+=`<button class="tipBtn" id="tipB">💡 เทคนิค: ${esc(tipFor(q).t)}</button>`;
+  if(!locked)h+=hintHTML(q,it,hl);
   if(locked){const ok=it.o[a]===0;h+=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'ถูกต้อง':'ยังไม่ถูก'}</b>${whyBlock(q,it.o[a],true)}</div>`}
   $('#xBody').innerHTML=h;
   $('#xBody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
-  const p=$('#play');if(p)p.onclick=()=>playL();$('#tipB').onclick=tipDlg;const vs=$('#vset');if(vs)vs.onclick=voiceDlg;
+  const p=$('#play');if(p)p.onclick=()=>playL();$('#tipB').onclick=tipDlg;const hb=$('#hintB');if(hb)hb.onclick=()=>{const c=st.cur;c.hint=c.hint||{};if((c.hint[c.i]||0)>=3)return;if(!c.hintUsed&&c.mode==='full'&&!c.practice)toast('ใช้คำใบ้แล้ว ชุดนี้จะไม่นับอันดับสอบเต็ม');c.hintUsed=1;c.hint[c.i]=(c.hint[c.i]||0)+1;save();renderQ()};const vs=$('#vset');if(vs)vs.onclick=voiceDlg;
   $('#xFlag').classList.toggle('flagOn',!!c.flag[c.i]);
   $('#xPrev').disabled=c.i===0;
   $('#xNext').textContent=c.i===c.items.length-1?'ส่งข้อสอบ':'ถัดไป ›';
 }
+/* ---------- per-question hints (3 levels, never states the answer outright) ---------- */
+function hintElim(q,lv){const r=(q.id||0)%3,ord=[1,2,3].slice(r).concat([1,2,3].slice(0,r));return lv>=3?[ord[0],ord[1]]:lv>=2?[ord[0]]:[]}
+function hintHTML(q,it,lv){
+  const lines=[];
+  const nm=q.t==='Tricky'?'โจทย์หลอก':q.t,tp=tipFor(q);
+  if(lv>=1)lines.push(`<div><b>① แนวคิด</b> ข้อนี้เป็นแนว “${esc(nm)}” — ${esc(tp.p[0])}</div>`);
+  const why=oi=>q.s==='G'?'ไม่เข้ากับโครงสร้างไวยากรณ์ของประโยค':(q.w&&q.w[oi-1])||'ไม่ตรงกับโจทย์';
+  const el=hintElim(q,lv);
+  if(lv>=2){const oi=el[0],pos=it.o.indexOf(oi);lines.push(`<div><b>② ตัดทิ้งได้ 1 ข้อ</b> ตัวเลือก ${'ABCD'[pos]} น่าจะผิด — ${esc(why(oi))}</div>`)}
+  if(lv>=3){const oi=el[1],pos=it.o.indexOf(oi);lines.push(`<div><b>③ ตัดอีก 1 ข้อ</b> ตัวเลือก ${'ABCD'[pos]} ก็น่าจะผิด — ${esc(why(oi))}${q.v?`<div class="evi">ลองดูหลักฐานใน${q.s==='L'?'บทพูด':'บทความ'}: “${esc(q.v.replace(/^[MW]:\s*/,''))}”</div>`:''}</div>`)}
+  return `<button class="tipBtn" id="hintB" type="button"${lv>=3?' disabled':''}>🔎 ${lv>=3?'คำใบ้ข้อนี้หมดแล้ว (เหลือ 2 ตัวเลือก)':'ขอคำใบ้ข้อนี้ ('+lv+'/3)'}</button>${lines.length?`<div class="hintBox">${lines.join('')}</div>`:''}`}
 function choose(k){const c=st.cur;if(c.practice&&c.ans[c.i]!=null)return;c.ans[c.i]=k;save();renderQ()}
 function go(d){const c=st.cur;stopSpeak();const n=c.i+d;if(n<0)return;if(n>=c.items.length){submitAsk();return}c.i=n;save();renderQ();window.scrollTo(0,0)}
 /* ---------- speech ---------- */
@@ -1234,12 +1255,12 @@ addEventListener('scroll',()=>{if(!spT)spT=requestAnimationFrame(spUp)},{passive
         });
       });
       if(!xb.querySelector('#trB')){
-        const tb=xb.querySelector('.tipBtn');
+        const tb=xb.querySelector('#hintB')||xb.querySelector('#tipB');
         if(tb){
           const b=document.createElement('button');b.className='tipBtn';b.id='trB';b.type='button';
           const sync=()=>{b.textContent='🔤 แปลคำในตัวเลือก: '+(optOn()?'เปิด':'ปิด');xb.classList.toggle('trOpt',optOn())};
           sync();b.onclick=()=>{try{localStorage.setItem(OPT_KEY,optOn()?'0':'1')}catch(e){}sync()};
-          tb.after(b);
+          (xb.querySelector('.hintBox')||tb).after(b);
           const h=document.createElement('div');h.className='small muted trHint';h.textContent='💬 แตะคำศัพท์ในโจทย์ บทความ หรือบทพูด เพื่อดูคำแปลภาษาไทย';b.after(h);
         }
       }
