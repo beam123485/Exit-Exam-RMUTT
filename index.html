@@ -54,6 +54,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-
 <button class="tab" data-go="rank">อันดับ</button>
 <button class="tab" data-go="tips">เทคนิค</button>
 <button class="tab" data-go="hist">ประวัติ</button>
+<button class="gearBtn" id="setBtn" type="button" aria-label="ตั้งค่า" title="ตั้งค่า"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div></header>
 <div id="loading" class="muted">กำลังโหลดคลังข้อสอบ…</div>
 
@@ -540,6 +541,12 @@ body::after{content:"";position:fixed;inset:-15%;z-index:-1;pointer-events:none;
 #pig .pigSay.on{opacity:1;transform:scale(1)}
 
 .brand .avatar{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid var(--line);flex:none;background:var(--paper)}
+
+.gearBtn{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);display:grid;place-items:center;padding:0;margin-left:2px;transition:transform .4s,border-color .2s}
+.gearBtn:hover{transform:rotate(60deg);border-color:var(--blue)}
+.setL{margin:16px 0 6px;font-weight:700;font-size:15px}
+#dlgBox .seg{display:flex;flex-wrap:wrap}
+@media(max-width:380px){.gearBtn{width:34px;height:34px}.top .wrap{padding-left:8px}}
 </style>
 <script src="config.js"></script>
 <script src="bank.js"></script>
@@ -724,11 +731,11 @@ function renderWiz(){
   const z=$('#wz');let h='';
   if(W.step===1){
     h=stepper()+`<h1>ใส่ชื่อของคุณ</h1><p class="sub">ไม่ต้องสมัครสมาชิก ชื่อนี้จะแสดงในตารางอันดับให้ทุกคนเห็น</p>
-    <form id="nmF"><input class="nameIn" id="nmI" maxlength="20" autocomplete="nickname" placeholder="เช่น บีม วิศวะไฟฟ้า" value="${esc(st.pref.name||'')}" aria-label="ชื่อที่แสดง">
-    <p class="small muted" id="nmE" style="margin:8px 0 0">2–20 ตัวอักษร ใช้ชื่อเล่นได้ ไม่ต้องใช้ชื่อจริง</p>
+    <form id="nmF"><input class="nameIn" id="nmI" maxlength="30" autocomplete="nickname" placeholder="เช่น ทิว ราชาหมูกรอบ POWER37" value="${esc(st.pref.name||'')}" aria-label="ชื่อที่แสดง">
+    <p class="small muted" id="nmE" style="margin:8px 0 0">2–30 ตัวอักษร ใช้ชื่อเล่นได้ ไม่ต้องใช้ชื่อจริง</p>
     <div class="wzAct"><button type="button" class="btn ghost" data-go="${W.back||'home'}">‹ กลับ</button><button class="btn pri">ถัดไป →</button></div></form>`;
     z.innerHTML=h;bindGo(z);const i=$('#nmI');setTimeout(()=>i.focus(),50);
-    $('#nmF').onsubmit=e=>{e.preventDefault();const v=i.value.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,20);
+    $('#nmF').onsubmit=e=>{e.preventDefault();const v=i.value.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,30);
       if(v.length<2){$('#nmE').textContent='กรุณาใส่ชื่ออย่างน้อย 2 ตัวอักษร';$('#nmE').style.color='var(--red)';return}
       st.pref.name=v;if(!st.pref.uid)st.pref.uid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,20);save();
       if(W.back==='hist'){W={step:1};show('hist');return}W.step=2;renderWiz()};
@@ -977,12 +984,40 @@ function drawChart(){const s=$('#hChart');if(!s)return;const draw=()=>{const W=s
 /* ---------- dialogs ---------- */
 function dlg(h){$('#dlgBox').innerHTML=h;$('#dlg').classList.remove('hide');$('#dlgBox').querySelectorAll('[data-close]').forEach(b=>b.onclick=closeDlg);const f=$('#dlgBox').querySelector('button');if(f)f.focus()}
 function closeDlg(){$('#dlg').classList.add('hide')}
+function openSettings(){
+  let th='auto',pig=true;try{th=localStorage.getItem('exitexam.theme')||'auto';pig=localStorage.getItem('exitexam.pig')!=='off'}catch(e){}
+  const seg=(id,opts,cur)=>`<div class="seg" id="${id}">${opts.map(o=>`<button type="button" data-v="${o[0]}"${String(o[0])===String(cur)?' class="on"':''}>${o[1]}</button>`).join('')}</div>`;
+  dlg(`<h3>ตั้งค่า</h3>
+  <label class="setL" for="setName">ชื่อที่แสดงในอันดับ</label>
+  <input class="nameIn" id="setName" maxlength="30" autocomplete="nickname" placeholder="เช่น ทิว ราชาหมูกรอบ POWER37" value="${esc(st.pref.name||'')}">
+  <p class="small muted" id="setNe" style="margin:6px 0 0">2–30 ตัวอักษร เปลี่ยนแล้วคะแนนครั้งต่อไปจะขึ้นด้วยชื่อใหม่ (คะแนนเก่าในตารางอันดับยังเป็นชื่อเดิม)</p>
+  <div class="setL">การเฉลย (ค่าเริ่มต้น)</div>${seg('setRv',[[0,'เฉลยตอนส่ง'],[1,'เฉลยทันที']],st.pref.reveal?1:0)}
+  <div class="setL">ธีม</div>${seg('setTh',[['auto','ตามเครื่อง'],['light','สว่าง'],['dark','มืด']],th)}
+  <div class="setL">สติกเกอร์ราชาหมูกรอบ</div>${seg('setPig',[['on','เปิด'],['off','ปิด']],pig?'on':'off')}
+  <div class="dlgAct"><button class="btn ghost" data-close type="button">ปิด</button><button class="btn pri" id="setOk" type="button">บันทึก</button></div>`);
+  document.querySelectorAll('#dlgBox .seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
+  const val=id=>{const b=document.querySelector('#'+id+' button.on');return b?b.dataset.v:''};
+  $('#setOk').onclick=()=>{
+    const v=$('#setName').value.replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,30);
+    if(v.length<2){const e=$('#setNe');e.textContent='กรุณาใส่ชื่ออย่างน้อย 2 ตัวอักษร';e.style.color='var(--red)';return}
+    st.pref.name=v;if(!st.pref.uid)st.pref.uid=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,'').slice(0,20);
+    st.pref.reveal=+val('setRv')?1:0;save();
+    try{const t=val('setTh');if(t==='auto'){document.documentElement.removeAttribute('data-theme');localStorage.removeItem('exitexam.theme')}else{document.documentElement.dataset.theme=t;localStorage.setItem('exitexam.theme',t)}
+      if(val('setPig')==='off')localStorage.setItem('exitexam.pig','off');else localStorage.removeItem('exitexam.pig')}catch(e){}
+    window.dispatchEvent(new Event('themechange'));
+    closeDlg();toast('บันทึกการตั้งค่าแล้ว');
+    const cur=['home','start','rank','hist','tips'].find(x=>!$('#'+x).classList.contains('hide'));if(cur)show(cur);
+  };
+  setTimeout(()=>{const i=$('#setName');if(i)i.focus()},60);
+}
+
 function confirmBox(t,m,ok,lbl){dlg(`<h3>${esc(t)}</h3><p class="muted" style="margin:0">${esc(m)}</p><div class="dlgAct"><button class="btn ghost" data-close>ยกเลิก</button><button class="btn pri" id="cOk">${esc(lbl||'ยืนยัน')}</button></div>`);$('#cOk').onclick=()=>{closeDlg();ok()}}
 let tt;function toast(m){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;max-width:90vw;font-size:15px';document.body.appendChild(e)}e.textContent=m;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3200)}
 function bindGo(root){root.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go))}
 function goView(v){if(!$('#exam').classList.contains('hide')&&st.cur&&v!=='exam'){toast('บันทึกไว้แล้ว กลับมาทำต่อได้จากหน้าหลัก')}show(v)}
 /* ---------- events ---------- */
 $('#dlg').onclick=e=>{if(e.target.id==='dlg')closeDlg()};
+$('#setBtn').onclick=openSettings;
 document.querySelectorAll('header [data-go]').forEach(b=>b.onclick=()=>goView(b.dataset.go));
 $('#xPrev').onclick=()=>go(-1);$('#xNext').onclick=()=>go(1);$('#xGrid').onclick=gridDlg;
 $('#xFlag').onclick=()=>{const c=st.cur;c.flag[c.i]=!c.flag[c.i];save();renderQ()};
@@ -1011,7 +1046,7 @@ if(hb){
   tb.innerHTML=`<svg class="s" ${a}><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="m" ${a}><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>`;
   const sync=()=>{tb.dataset.t=isDark()?'dark':'light'};
   tb.onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('exitexam.theme',t)}catch(e){}sync()};
-  hb.appendChild(tb);sync();
+  hb.appendChild(tb);sync();addEventListener('themechange',sync);
 }
 
 /* --- scroll progress --- */
@@ -1082,6 +1117,7 @@ addEventListener('scroll',()=>{if(!spT)spT=requestAnimationFrame(spUp)},{passive
   const ex=$('#exam');let t=0,next=12+Math.random()*6,left=false,timers=[],bag=[],last=-1;
   const clear=()=>{timers.forEach(clearTimeout);timers=[]};
   const hide=()=>{clear();el.classList.remove('show');say.classList.remove('on')};
+  const off=()=>{try{return localStorage.getItem('exitexam.pig')==='off'}catch(e){return false}};
   const pick=()=>{if(!bag.length){bag=SETS.map((_,i)=>i).sort(()=>Math.random()-.5);if(bag[bag.length-1]===last&&bag.length>1)bag.unshift(bag.pop())}last=bag.pop();return SETS[last]};
   const show=()=>{
     clear();const set=pick();left=!left;el.classList.toggle('l',left);el.classList.add('show');
@@ -1092,7 +1128,7 @@ addEventListener('scroll',()=>{if(!spT)spT=requestAnimationFrame(spUp)},{passive
     timers.push(setTimeout(hide,set.length*step+1500));
   };
   setInterval(()=>{
-    if(!ex||ex.classList.contains('hide')||document.hidden){if(t){t=0;next=12+Math.random()*6}hide();return}
+    if(!ex||ex.classList.contains('hide')||document.hidden||off()){if(t){t=0;next=12+Math.random()*6}hide();return}
     t++;if(t>=next){show();next=t+32+Math.random()*25}
   },1000);
 }
