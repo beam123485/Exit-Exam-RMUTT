@@ -843,7 +843,7 @@ function renderQ(){
   const a=c.ans[c.i],locked=c.practice&&a!=null;
   let h='';
   if(q.p){const P=PAS[q.p];h+=`<details class="passage" open><summary>อ่านบทความ: ${esc(P.title)}</summary><div class="txt">${esc(P.text)}</div></details>`}
-  if(s==='L'){const left=c.practice?null:Math.max(0,2-(c.plays[c.i]||0));
+  if(s==='L'){const left=null;
     h+=`<div class="listen"><button class="play" id="play" aria-label="ฟัง" ${left===0?'disabled':''}>▶</button><div style="flex:1"><b>กดเพื่อฟัง</b><button class="vset" id="vset" aria-label="ตั้งค่าเสียง">⚙ เสียง/ความเร็ว</button><div class="small muted">${q.t==='Tricky'?'โจทย์ตีความ (หลอก)':q.t}${left!=null?` · ฟังได้อีก ${left} ครั้ง`:' · ฟังได้ไม่จำกัด'}</div></div>
     ${c.practice&&a!=null?`<div class="script">${esc(q.sc.split(' / ').join('\n'))}</div>`:''}</div>`}
   const qt=s==='L'&&q.q==='Choose the best response.'?'ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด':q.q;
