@@ -611,6 +611,19 @@ body.trkLock{overflow:hidden}
 #trk .trkVid a:hover{border-color:var(--blue)}
 #trk .trkFoot{margin:14px 0 0;font-size:12.5px;color:var(--mute);text-align:center}
 .trkBtn{border-style:solid}
+
+/* infographic cards */
+#trk .ig{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin:10px 0}
+#trk .igc{border-radius:16px;padding:10px 12px;border:1.5px solid var(--cc);background:color-mix(in srgb,var(--cc) 10%,var(--card,transparent))}
+#trk .c0{--cc:#6366f1}#trk .c1{--cc:#10b981}#trk .c2{--cc:#f59e0b}#trk .c3{--cc:#ec4899}
+#trk .igh{font-weight:800;font-size:15px;color:var(--cc);margin-bottom:6px}
+#trk .igr{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-top:1px dashed color-mix(in srgb,var(--cc) 30%,transparent)}
+#trk .igr:first-of-type{border-top:0}
+#trk .igk{flex:0 0 auto;max-width:46%;background:var(--cc);color:#fff;border-radius:9px;padding:2px 8px;font-weight:700;font-size:13px;line-height:1.5}
+#trk .igt{font-size:14px;line-height:1.5}
+#trk .igt em{display:block;font-style:normal;color:var(--mute);font-size:13px}
+#trk .igMore{margin-top:6px}
+#trk .igMore>summary{cursor:pointer;font-size:13px;color:var(--mute);padding:4px 0}
 </style>
 <script src="config.js"></script>
 <script src="bank.js"></script>
@@ -927,17 +940,17 @@ function renderQ(){
     ${c.practice&&a!=null?`<div class="script">${esc(q.sc.split(' / ').join('\n'))}</div>`:''}</div>`}
   const qt=s==='L'&&q.q==='Choose the best response.'?'ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด':q.q;
   h+=`<div class="qtext">${qBlank(qt)}</div><div class="opts">`;
-  const hl=(c.hint&&c.hint[c.i])||0,EL=locked?[]:hintElim(q,hl);
+  const hl=(c.hint&&c.hint[c.i])||0,eo=!!(c.elim&&c.elim[c.i]),EL=locked?[]:hintElim(q,hl).concat(eo?elimInfo(q,it).el:[]);
   it.o.forEach((oi,k)=>{let cls='';if(a===k)cls='sel';if(EL.includes(oi))cls+=' elim';
     if(locked){if(oi===0)cls='right';else if(a===k)cls='wrong'}
     h+=`<button class="opt ${cls}" data-k="${k}" ${locked?'disabled':''}><span class="b">${'ABCD'[k]}</span><span>${esc(q.a[oi])}</span></button>`});
   h+='</div>';
   h+=`<button class="tipBtn" id="tipB">💡 เทคนิค: ${esc(tipFor(q).t)}</button>`;
-  if(!locked)h+=hintHTML(q,it,hl);
+  if(!locked){h+=hintHTML(q,it,hl);h+=elimHTML(q,it,eo)}
   if(locked){const ok=it.o[a]===0;h+=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'ถูกต้อง':'ยังไม่ถูก'}</b>${whyBlock(q,it.o[a],true)}</div>`}
   $('#xBody').innerHTML=h;$('#xBody').dataset.qt=q.t;$('#xBody').dataset.qs=q.s;
   $('#xBody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
-  const p=$('#play');if(p)p.onclick=()=>playL();$('#tipB').onclick=tipDlg;const hb=$('#hintB');if(hb)hb.onclick=()=>{const c=st.cur;c.hint=c.hint||{};if((c.hint[c.i]||0)>=3)return;if(!c.hintUsed&&c.mode==='full'&&!c.practice)toast('ใช้คำใบ้แล้ว ชุดนี้จะไม่นับอันดับสอบเต็ม');c.hintUsed=1;c.hint[c.i]=(c.hint[c.i]||0)+1;save();renderQ()};const vs=$('#vset');if(vs)vs.onclick=voiceDlg;
+  const p=$('#play');if(p)p.onclick=()=>playL();$('#tipB').onclick=tipDlg;const hb=$('#hintB');if(hb)hb.onclick=()=>{const c=st.cur;c.hint=c.hint||{};if((c.hint[c.i]||0)>=3)return;if(!c.hintUsed&&c.mode==='full'&&!c.practice)toast('ใช้คำใบ้แล้ว ชุดนี้จะไม่นับอันดับสอบเต็ม');c.hintUsed=1;c.hint[c.i]=(c.hint[c.i]||0)+1;save();renderQ()};const eb=$('#elimB');if(eb)eb.onclick=()=>{const c=st.cur;c.elim=c.elim||{};if(!c.elim[c.i]&&!c.hintUsed&&c.mode==='full'&&!c.practice)toast('ใช้ทริคตัดช้อยแล้ว ชุดนี้จะไม่นับอันดับสอบเต็ม');c.elim[c.i]=c.elim[c.i]?0:1;if(c.elim[c.i])c.hintUsed=1;save();renderQ()};const vs=$('#vset');if(vs)vs.onclick=voiceDlg;
   $('#xFlag').classList.toggle('flagOn',!!c.flag[c.i]);
   $('#xPrev').disabled=c.i===0;
   $('#xNext').textContent=c.i===c.items.length-1?'ส่งข้อสอบ':'ถัดไป ›';
@@ -953,6 +966,48 @@ function hintHTML(q,it,lv){
   if(lv>=2){const oi=el[0],pos=it.o.indexOf(oi);lines.push(`<div><b>② ตัดทิ้งได้ 1 ข้อ</b> ตัวเลือก ${'ABCD'[pos]} น่าจะผิด — ${esc(why(oi))}</div>`)}
   if(lv>=3){const oi=el[1],pos=it.o.indexOf(oi);lines.push(`<div><b>③ ตัดอีก 1 ข้อ</b> ตัวเลือก ${'ABCD'[pos]} ก็น่าจะผิด — ${esc(why(oi))}${q.v?`<div class="evi">ลองดูหลักฐานใน${q.s==='L'?'บทพูด':'บทความ'}: “${esc(q.v.replace(/^[MW]:\s*/,''))}”</div>`:''}</div>`)}
   return `<button class="tipBtn" id="hintB" type="button"${lv>=3?' disabled':''}>🔎 ${lv>=3?'คำใบ้ข้อนี้หมดแล้ว (เหลือ 2 ตัวเลือก)':'ขอคำใบ้ข้อนี้ ('+lv+'/3)'}</button>${lines.length?`<div class="hintBox">${lines.join('')}</div>`:''}`}
+
+/* ---------- per-question elimination trick (rule-based, every question) ---------- */
+const ELR={
+'Tenses & Sentence structure':[[/\b(yesterday|last (night|week|month|year|summer)|ago|in (19|20)\d\d)\b/i,'มีคำบอกอดีต (yesterday / ago / last…) → ใช้ Past Simple (V2) ตัดตัวเลือกที่เป็น will / V1 / have+V3'],[/\b(now|at the moment|currently|right now|look!|listen!|at present)\b/i,'มีคำว่า now / at the moment → ต้องเป็น is/am/are + V-ing ตัดตัวเลือกที่ไม่มี -ing'],[/\b(since|for \w+ (years?|months?|weeks?|days?|hours?)|already|yet|just|ever|never|so far|recently)\b/i,'มี since / for / already / yet / ever → Present Perfect (have/has + V3)'],[/\b(tomorrow|next (week|month|year|time)|tonight|soon|in the future)\b/i,'มีคำบอกอนาคต (tomorrow / next…) → will / be going to'],[/\b(every (day|week|morning|year)|always|usually|often|sometimes|on (mondays|sundays|weekends))\b/i,'มีคำบอกนิสัย (every / always / usually) → Present Simple; ประธาน he/she/it ต้องเติม s/es'],[/\bwhile\b|\bwhen\b.*\b(was|were)\b|\bwas\b.*\bwhen\b/i,'มี while / เหตุการณ์ซ้อนกัน → ตัวที่ “กำลังทำอยู่” ใช้ was/were + V-ing'],[/\bby the time|before .* had|after .* had|had\b/i,'เหตุการณ์ที่เกิดก่อนในอดีต → Past Perfect (had + V3)'],[/\b(he|she|it|[A-Z][a-z]+|my (mother|father|brother|sister|friend))\b\s*___/,'ประธานเอกพจน์ (he/she/it/ชื่อคน) → เช็ก s/es หรือ is/was/has']],
+'Prepositions':[[/\b(o'clock|\d{1,2}[:.]\d{2}|noon|midnight|night|at the weekend)\b/i,'ตัวเลขเวลา/จุดเวลา → at (at 5 o’clock, at night)'],[/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|birthday|christmas|\d{1,2}(st|nd|rd|th)|morning of)\b/i,'วัน / วันที่ / วันพิเศษ → on'],[/\b(january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|winter|(19|20)\d\d|the morning|the afternoon|the evening)\b/i,'เดือน / ปี / ฤดู / ช่วงของวัน → in'],[/\b(arrive|arrived)\b/i,'arrive in = เมือง/ประเทศ, arrive at = สถานที่เล็ก'],[/\b(depend|rely|listen|wait|look|belong|laugh|agree|good|bad|interested|afraid|proud|worried|married)\b/i,'คำนี้มี preposition คู่ติดกันตายตัว (depend on, listen to, good at, interested in…)']],
+'Gerunds & Infinitives':[[/\b(enjoy|enjoys|enjoyed|avoid|finish|mind|keep|suggest|consider|practice|practise|quit|stop|miss|imagine|deny|admit|give up|can't help|look forward to)\b/i,'กริยาหน้าช่องกลุ่ม enjoy / avoid / finish / mind / keep / suggest → ตามด้วย V-ing'],[/\b(want|hope|decide|plan|agree|refuse|promise|learn|need|afford|expect|would like|manage|fail|offer|seem|wish)\b/i,'กริยากลุ่ม want / hope / decide / plan / need → ตามด้วย to + V1'],[/\b(can|could|will|would|should|must|may|might|let|make|help)\b/i,'หลัง modal / let / make → V1 เปล่า (ไม่มี to / ไม่มี -ing)'],[/\b(in|on|at|of|for|about|by|without|after|before|to be|is|are|was|were)\s*___/i,'หลังบุพบท → V-ing เสมอ (ยกเว้นเป็น “to + V” ที่เป็น infinitive จริง)']],
+'Comparisons':[[/\bthan\b/i,'เห็น than → ต้องเป็น comparative (-er / more…) ตัด the …est / as…as'],[/\bthe\b.*\b(in|of)\b/i,'เห็น the … in/of … → ต้องเป็น superlative (the -est / the most)'],[/\bas\s*___|___\s*as\b|\bas\b.*\bas\b/i,'โครงสร้าง as … as → ใช้ adjective ช่องเดิม (ห้ามเติม -er / more)'],[/./,'คำสั้น 1 พยางค์ → -er/-est; 3 พยางค์ขึ้นไป → more/most; ห้ามใช้ซ้อน (more taller ❌)']],
+'Conditionals':[[/\bif\b.*\b(am|is|are|do|does|have|has|go|goes|study|studies|rain|rains|\w+s)\b/i,'if + Present → ผลลัพธ์ใช้ will + V1 (Type 1)'],[/\bif\b.*\b(was|were|did|had|\w+ed)\b/i,'if + Past → ผลลัพธ์ใช้ would + V1 (Type 2) — If I were…'],[/\bif\b.*\bhad\b.*\b(\w+ed|been|known|seen|done|gone)\b/i,'if + had + V3 → would have + V3 (Type 3)'],[/\bunless\b/i,'unless = if … not → ห้ามมี not ซ้ำอีก'],[/\b(always|every time|when)\b.*\bif\b|\bwater|\bice\b/i,'ความจริงทั่วไป → if + Present, Present (Type 0)']],
+'Adverbs of frequency':[[/\b(is|am|are|was|were)\b/i,'มี be → adverb วางหลัง be (He is always late)'],[/\b(can|will|must|would|could|have|has)\s+(___|\w+ly\b)/,'มี modal/have → adverb วางหลังตัวช่วย ก่อนกริยาหลัก'],[/./,'กริยาธรรมดา → adverb วางหน้ากริยา (She usually walks); never/hardly = มีความหมายปฏิเสธในตัว ห้ามมี not ซ้ำ']],
+'Modal verbs':[[/\b(yesterday|last|ago)\b/i,'เรื่องอดีต → should have / could have / must have + V3'],[/\b(permission|may i|can i|could i|would you)\b/i,'ขออนุญาต/ขอร้อง → can / could / may / would'],[/\b(must|have to|need)\b/i,'ข้อบังคับ/จำเป็น → must / have to; ห้าม → mustn’t'],[/./,'หลัง modal ทุกตัว → V1 เปล่า (ห้าม to / ห้าม -ing / ห้าม s)']],
+'Possessive \'s':[[/./,'เจ้าของคนเดียว → ’s (the girl’s book); พหูพจน์ลงท้าย s → s’ (the girls’ books); ของที่ไม่ใช่คน → of']],
+'Imperatives':[[/./,'ประโยคคำสั่ง → ขึ้นต้นด้วย V1 ไม่มีประธาน; ห้าม → Don’t + V1; สุภาพ → Please + V1']],
+'Vocabulary':[[/\b(a|an|the|very|so|too|more|most)\s+___/i,'หน้าช่องเป็น a/the/very/so → ช่องนี้ต้องเป็น คำนาม หรือ คำคุณศัพท์ (ไม่ใช่กริยา)'],[/\bto\s+___/i,'หน้าช่องเป็น to → มักเป็นกริยา V1'],[/___\s+(the|a|an|him|her|them|me|us|it)\b/i,'หลังช่องมี the / him / her → ช่องนี้ต้องเป็นกริยา'],[/\b(is|are|was|were|am|feel|feels|look|looks|seem|seems|become)\s+___/i,'หลัง be/feel/look/seem → ใช้ adjective (ไม่ใช่ adverb)'],[/./,'ตัดตัวที่คนละหมวดคำ (นาม/กริยา/คุณศัพท์) กับช่องก่อน แล้วค่อยเทียบความหมาย']],
+'Conversation':[[/\b(thank|thanks)\b/i,'ขอบคุณ → ตอบ You’re welcome / No problem / My pleasure'],[/\b(sorry|excuse me|apologi[sz]e)\b/i,'ขอโทษ → It’s OK / No problem / Never mind'],[/\bhow (are|do) you\b|\bhow’s it going|how is it going/i,'ทักทายสบายดีไหม → I’m fine, thanks. And you?'],[/\bwould you like|do you want|shall we|why don’t|why don't|let's/i,'ชวน/เสนอ → ตอบรับ Sure / Yes, please / ปฏิเสธ No, thanks (ตัดตัวที่ไม่ตอบเรื่องชวน)'],[/\bcould you|can you|would you mind|do you mind/i,'ขอร้อง → Sure / Of course / Certainly (ถ้า “mind” ตอบ No, not at all = ได้)'],[/\b(where|when|what time|who|why|how (much|many|long|far|often))\b/i,'คำถาม Wh- → คำตอบต้องให้ข้อมูลตรงประเภท (ที่ไหน/เวลา/ใคร/เหตุผล/จำนวน) ตัด Yes/No ได้เลย'],[/\b(do|does|did|is|are|can|will|have)\b.*\?/i,'คำถาม Yes/No → คำตอบมักขึ้นต้น Yes/No (ตัดตัวที่ตอบเป็นข้อมูลล้วน)']],
+'Short dialogue':[[/./,'อ่านประโยคสุดท้ายของบทสนทนาก่อน แล้วตัดตัวเลือกที่ “ไม่ตอบคำถามที่ถูกถาม”; จับคำสำคัญ (ตัวเลข/เวลา/สถานที่) ที่ถูกพูดซ้ำ']],
+'Best response':[[/\b(thank|thanks)\b/i,'ขอบคุณ → You’re welcome / My pleasure'],[/\b(sorry|excuse me)\b/i,'ขอโทษ → That’s OK / No problem'],[/\?/,'เป็นคำถาม → ตัดตัวเลือกที่เป็นคำถามย้อนโดยไม่ตอบ และตัวที่ไม่ตรงประเภท (Wh- ต้องมีข้อมูล, Yes/No ต้องมี Yes/No)'],[/./,'ตัดตัวเลือกที่ตอบคนละเรื่อง/คนละอารมณ์ก่อน (ข่าวดี → ยินดี, ข่าวร้าย → เสียใจ)']],
+'Tricky':[[/./,'ข้อหลอก: อ่านโจทย์ช้า ๆ มองคำปฏิเสธ (not/never/except) กับสิ่งที่ “ถูกถาม” จริง ตัดตัวเลือกที่ถูกแต่ไม่ตรงคำถาม']],
+'Reading':[[/\b(main idea|best title|mainly about|topic)\b/i,'ถามใจความหลัก → ตัดตัวเลือกที่แคบเกิน (เป็นแค่รายละเอียดย่อย) หรือกว้างเกินบทความ'],[/\b(not true|except|false|not mentioned)\b/i,'ข้อ NOT/EXCEPT → ตรวจทีละตัวเลือกกับบทความ ตัวที่ “ไม่มีในบทความ” คือคำตอบ'],[/\b(infer|suggest|imply|probably|likely)\b/i,'ข้อสรุปเชิงอนุมาน → ตัดตัวเลือกที่สุดโต่ง (always/never/all) และตัวที่ไม่มีหลักฐานในเรื่อง'],[/\b(mean|word|refers? to|“|")/i,'ถามความหมายคำ/คำอ้างถึง → กลับไปอ่าน “ประโยคก่อน-หลัง” คำนั้น แล้วแทนค่าตัวเลือกลงไป'],[/./,'ขีดเส้นใต้คำสำคัญของโจทย์ → ย้อนหาในบทความ → ตัดตัวเลือกที่ไม่ปรากฏ/ขัดกับบทความ']],
+'Short talk':[[/./,'ฟังคำสำคัญ (ตัวเลข/สถานที่/เวลา/ชื่อ) แล้วตัดตัวเลือกที่ไม่มีใน talk หรือขัดกับที่พูด']],
+'Announcement':[[/\b(when|what time|date|day)\b/i,'ถามเวลา/วัน → จดตัวเลขที่ได้ยิน ระวังตัวหลอกที่เป็นเวลา “เดิม” ก่อนเปลี่ยน'],[/\b(where|place|gate|platform|room)\b/i,'ถามสถานที่ → จับ gate/platform/ห้อง ตัวหลังสุดที่ประกาศ'],[/./,'ประกาศมักบอก ใคร-ที่ไหน-เมื่อไร-ให้ทำอะไร: ตัดตัวเลือกที่ไม่ตรงหัวข้อที่ถูกถาม']]
+};
+const ABS=/\b(always|never|only|all|every|everyone|nobody|no one|none|must|completely|absolutely)\b/i;
+function elimInfo(q,it){
+  const rules=ELR[q.t]||[[/./,'อ่านโจทย์ให้ครบ แล้วตัดตัวเลือกที่ไม่เข้ากับบริบทก่อน']];
+  const txt=(q.q||'')+' ';let clues=[];
+  for(const [re,t] of rules){if(re.test(txt)&&clues.length<3&&!clues.includes(t))clues.push(t)}
+  if(!clues.length)clues.push('ตัดตัวเลือกที่ไม่เข้ากับบริบทของประโยคก่อน');
+  const wrong=[1,2,3];
+  /* prefer options with absolute words (suspicious) for non-grammar, else rotate by id */
+  const r=(q.id||0)%3;let ord=wrong.slice(r).concat(wrong.slice(0,r));
+  if(q.s!=='G'){const ab=wrong.filter(i=>ABS.test(q.a[i]||''));ord=ab.concat(ord.filter(i=>!ab.includes(i)))}
+  const el=ord.slice(0,2);
+  const why=oi=>q.s==='G'?'ขัดกับ clue ข้างบน':(q.w&&q.w[oi-1])||'ไม่ตรงกับโจทย์';
+  return{clues,el,why,abs:q.s!=='G'&&wrong.some(i=>ABS.test(q.a[i]||''))}
+}
+function elimHTML(q,it,open){
+  const inf=elimInfo(q,it);
+  const btn=`<button class="tipBtn" id="elimB" type="button">✂️ ทริคตัดช้อยข้อนี้ ${open?'(ซ่อน)':''}</button>`;
+  if(!open)return btn;
+  const L=inf.clues.map(t=>`<div>🎯 ${esc(t)}</div>`).join('');
+  const E=inf.el.map(oi=>{const pos=it.o.indexOf(oi);return `<div>✂️ ตัดข้อ <b>${'ABCD'[pos]}</b> ได้ — ${esc(inf.why(oi))}</div>`}).join('');
+  return btn+`<div class="hintBox elimBox"><div class="elimT">ทริคตัดช้อยเฉพาะข้อนี้ (${esc(q.t==='Tricky'?'โจทย์หลอก':q.t)})</div>${L}${E}${inf.abs?'<div class="small muted">* ตัวเลือกที่มีคำสุดโต่ง always / never / all / only มักผิด</div>':''}</div>`}
 function choose(k){const c=st.cur;if(c.practice&&c.ans[c.i]!=null)return;c.ans[c.i]=k;save();renderQ()}
 function go(d){const c=st.cur;stopSpeak();const n=c.i+d;if(n<0)return;if(n>=c.items.length){submitAsk();return}c.i=n;save();renderQ();window.scrollTo(0,0)}
 /* ---------- speech ---------- */
@@ -1502,13 +1557,32 @@ addEventListener('scroll',()=>{if(!spT)spT=requestAnimationFrame(spUp)},{passive
     "**กดฟังซ้ำได้ไม่จำกัด** ในเว็บนี้ ใช้ฟังรอบแรกจับภาพรวม รอบสองจับตัวเลข"],
    v:[]}
   ];
+
+  /* infographic cards (visual cheat-sheet) per topic: [heading, colorIdx, [[chip, text, example]...]] */
+  const G={
+  strategy:[['ตัดก่อนเดา ✂️',0,[['4→2','ตัดข้อผิดแน่ ๆ ให้เหลือ 2','โอกาสถูก 25% → 50%']]],['จัดเวลา ⏱',1,[['30-40 วิ','ข้อไวยากรณ์/ศัพท์ต่อข้อ','ข้อยากกดธง ⚑ แล้วข้าม'],['5 นาทีท้าย','เดาทุกข้อที่เหลือ','ไม่ตอบ = ผิด']]],['ทวน 4 จังหวะ 🔁',2,[['วันนี้','ทำเรื่องที่เพิ่งจำ',''],['พรุ่งนี้','ทวนข้อที่ผิด',''],['+3 วัน','ทวนอีกรอบ',''],['+7 วัน','ทบทวนเต็ม','']]]],
+  elim:[['ดูคำบอกเวลา ⏱',0,[['yesterday / ago','ตัด V1 และ have+V3','She ___ yesterday → went']]],['ดูชนิดคำ 🔤',1,[['the / a / my + ___','ต้องเป็นนาม ตัดกริยา','the ___ → decision']],['be + ___','adj / V-ing / V3','is ___ → happy']],['Modal 🚫',2,[['can / should / must / will','+ V1 เท่านั้น','ตัดตัวที่มี to / s / -ing']]],['Reading / Listening 📖',3,[['ตัดทิ้ง','ไม่มีในเรื่อง · ขัดกับเรื่อง · สุดโต่ง only/always/never','ลอกคำเป๊ะ = กับดัก']]]],
+  tense:[['Present',0,[['Simple','every day, usually, always','He eats +s'],['Continuous','now, at the moment, Look!','is/am/are + V-ing'],['Perfect','already, yet, just, ever, since, for','have/has + V3']]],['Past',1,[['Simple','yesterday, ago, last…','V2 (did + V1)'],['Continuous','while, at 8 p.m. yesterday','was/were + V-ing'],['Perfect','by the time, before','had + V3']]],['Future',2,[['Simple','tomorrow, next…','will + V1'],['⚠️ กับดัก','if / when / before / as soon as','ห้ามใส่ will']]]],
+  sv:[['เอกพจน์ → is / was / has / V+s',0,[['each, every','everyone, nobody, something','Everyone is here.'],['news, physics','ดูเป็นพหูพจน์ แต่เอกพจน์','The news is good.']]],['พหูพจน์ → are / were / have / V',1,[['A and B','Tom and Ann are…',''],['people, police','พหูพจน์เสมอ','The police are here.']]],['ตามตัวใกล้กริยา 👉',2,[['A or B','neither A nor B','Neither he nor I am…'],['box of apples','ดูประธานจริง (box)','The box is heavy.']]]],
+  prep:[['AT = จุด 📍',0,[['เวลาเป๊ะ','at 5, at noon, at night',''],['จุดเล็ก','at home, at the bus stop','']]],['ON = พื้นผิว/วัน 📅',1,[['วัน/วันที่','on Monday, on May 5',''],['พื้นผิว','on the table, on the street',''],['พาหนะยืนได้','on a bus / train / plane','']]],['IN = ภายใน/ช่วงยาว ⏳',2,[['เดือน/ปี/ฤดู','in May, in 2025, in summer',''],['ช่วงของวัน','in the morning',''],['พื้นที่/รถเล็ก','in Bangkok, in a car, in a taxi','']]]],
+  ger:[['+ V-ing (ทำจริง/จบ/เลี่ยง) 🔚',0,[['enjoy · mind','avoid · finish · keep','Finish doing'],['suggest · consider','practice · miss · imagine','']]],['+ to V (อนาคต/ตั้งใจ) 🎯',1,[['want · need · hope','plan · decide · expect','want to go'],['agree · refuse','promise · learn · would like','']]],['กฎเหล็ก ⚡',2,[['หลังบุพบท','ใช้ V-ing เสมอ','good at swimming'],['make/let + คน','+ V1 ไม่มี to','let me go'],['stop','V-ing = เลิก · to V = หยุดเพื่อ','']]]],
+  cond:[['Type 0 · ความจริง',0,[['If + V1, V1','If you heat ice, it melts.','']]],['Type 1 · เป็นไปได้',1,[['If + V1, will + V1','If it rains, I will stay.','']]],['Type 2 · ตรงข้ามปัจจุบัน',2,[['If + V2, would + V1','If I were you, I would go.','ใช้ were ทุกประธาน']]],['Type 3 · เสียดายอดีต',3,[['If + had V3, would have V3','If I had studied, I would have passed.','']]],['กฎจำ ✨',0,[['ฝั่ง if','ห้ามมี will / would','']]]],
+  pass:[['สูตร = be + V3 🎭',0,[['Present','is/are + V3','The cake is eaten.'],['Past','was/were + V3','The cake was eaten.'],['Future','will be + V3',''],['Perfect','has/have been + V3','']]],['ถามตัวเอง ❓',1,[['ประธานโดนทำ?','→ Passive','by + คนทำ (ใส่หรือไม่ก็ได้)'],['happen/arrive/die','ไม่มีกรรม','ทำ Passive ไม่ได้']]]],
+  rel:[['เลือกคำเชื่อม 🔗',0,[['who','คน (ประธาน)','The man who lives here'],['whom','คน (กรรม)',''],['which','สิ่งของ/สัตว์','The book which I read'],['that','ได้ทั้งคน/สิ่ง','ห้ามใช้หลัง ( , )'],['whose','ของใคร + นาม','The man whose car…'],['where / when','สถานที่ / เวลา','']]]],
+  misc:[['Comparatives 📏',0,[['สั้น','tall → taller → tallest',''],['ยาว','more / most + adj','more beautiful'],['พิเศษ','good → better → best','bad → worse → worst']]],['Modal 🚦',1,[['modal + V1','can/should/must/will','ห้าม to / s / -ing'],['should have V3','น่าจะทำ (แต่ไม่ได้ทำ)','']]],['Adverb ความถี่ 📊',2,[['100% → 0%','always › usually › often › sometimes › rarely › never',''],['ตำแหน่ง','หน้ากริยา · หลัง be','She is often late.']]],['Possessive / Imperative',3,[["'s",'เอกพจน์ Tom\'s · พหูพจน์ students\'',''],['คำสั่ง','V1 · ห้าม Don\'t + V1 · ชวน Let\'s','']]]],
+  vocab:[['ท้ายคำบอกชนิด 🔤',0,[['นาม','-tion -ment -ness -ity -er',''],['กริยา','-ize -ify -en',''],['คุณศัพท์','-ful -less -ous -ive -able -al',''],['กริยาวิเศษณ์','-ly','']]],['ตำแหน่งช่องว่าง 📍',1,[['the/a/my + ___','นาม',''],['be + ___','adj',''],['ขยายกริยา','adv','']]],['ตัดตามน้ำเสียง 🎭',2,[['ประโยคดี','ตัดคำลบ','และกลับกัน']]]],
+  conv:[['คำถาม → คำตอบ 💬',0,[['Thank you','You\'re welcome / My pleasure',''],['Sorry','That\'s all right / No problem',''],['Would you like…?','Yes, please. / No, thanks.',''],['Can/Could you…?','Sure. / Certainly.',''],['Do you mind…?','Not at all. = ได้เลย','ปฏิเสธ: I\'d rather you didn\'t'],['How about…?','Good idea. / Sounds great.','']]]],
+  read:[['ลำดับทำ 📖',0,[['1','อ่านคำถามก่อน',''],['2','สแกนหา keyword',''],['3','ตัดตัวเลือก',''],['4','ยืนยันกับบทความ','']]],['กับดัก ⚠️',1,[['ลอกเป๊ะ','มักเป็นกับดัก','คำตอบจริง = paraphrase'],['สุดโต่ง','only always never all must','มักผิด'],['นุ่มนวล','some often may','มักถูก']]]],
+  listen:[['ก่อนฟัง 🎧',0,[['อ่าน','คำถาม + ตัวเลือกก่อนกดฟัง','']]],['ตัวเลข 🔢',1,[['-teen','เน้นท้าย thirTEEN = 13',''],['-ty','เน้นหน้า THIRty = 30','']]],['ข้อมูลจริง ✅',2,[['but / actually / however','ข้อมูลจริงอยู่หลังคำเหล่านี้',''],['ผู้พูดเปลี่ยนใจ','ยึดข้อสรุปสุดท้าย','']]],['Best response 🗣',3,[['Where','สถานที่',''],['When','เวลา',''],['How long','ระยะเวลา',''],['Why','เหตุผล','']]]]
+  };
+  const igHTML=k=>{const g=G[k];if(!g)return'';return `<div class="ig">${g.map(([h,c,rows])=>`<div class="igc c${c%4}"><div class="igh">${esc3(h)}</div>${rows.map(([a,b,e])=>`<div class="igr"><span class="igk">${esc3(a)}</span><span class="igt">${esc3(b)}${e?`<em>${esc3(e)}</em>`:''}</span></div>`).join('')}</div>`).join('')}</div>`};
   const esc3=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const fmt=s=>esc3(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`(.+?)`/g,'<code>$1</code>').replace(/\*(.+?)\*/g,'<i>$1</i>');
   const sh=document.createElement('div');sh.id='trk';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','ทริคจำเร็ว');
   sh.innerHTML=`<div class="trkBox"><div class="trkTop"><h2>⚡ ทริคจำเร็ว</h2><button type="button" class="trkX" aria-label="ปิด">✕</button></div>
   <p class="trkSub">สูตรสั้นๆ จำง่าย ใช้ได้จริงตอนทำข้อสอบ แตะหัวข้อเพื่อเปิดอ่าน</p>
   <div class="trkChips">${T.map(x=>`<button type="button" data-k="${x.k}">${x.ic} ${esc3(x.t.split(' (')[0].split(' · ')[0])}</button>`).join('')}</div>
-  <div class="trkList">${T.map(x=>`<details id="trk-${x.k}"><summary><span class="ic">${x.ic}</span><span><b>${esc3(x.t)}</b><small>${esc3(x.hook)}</small></span></summary><ul>${x.p.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul>${x.v.length?`<div class="trkVid"><span>🎬 ${x.pl?'เพลย์ลิสต์':'คลิปแนะนำ'}</span>${x.v.map(([l,u])=>`<a href="${u.startsWith('http')?u:'https://www.youtube.com/watch?v='+u}" target="_blank" rel="noopener noreferrer">${esc3(l)}</a>`).join('')}</div>`:''}</details>`).join('')}</div>
+  <div class="trkList">${T.map(x=>`<details id="trk-${x.k}"><summary><span class="ic">${x.ic}</span><span><b>${esc3(x.t)}</b><small>${esc3(x.hook)}</small></span></summary>${igHTML(x.k)}<details class="igMore"><summary>อ่านแบบละเอียด</summary><ul>${x.p.map(p=>`<li>${fmt(p)}</li>`).join('')}</ul></details>${x.v.length?`<div class="trkVid"><span>🎬 ${x.pl?'เพลย์ลิสต์':'คลิปแนะนำ'}</span>${x.v.map(([l,u])=>`<a href="${u.startsWith('http')?u:'https://www.youtube.com/watch?v='+u}" target="_blank" rel="noopener noreferrer">${esc3(l)}</a>`).join('')}</div>`:''}</details>`).join('')}</div>
   <p class="trkFoot">คลิปอ้างอิงจาก YouTube บางคลิปเป็นของสถาบันอื่น เนื้อหาไวยากรณ์ใช้ร่วมกันได้</p></div>`;
   document.body.appendChild(sh);
   // fix playlist URL
