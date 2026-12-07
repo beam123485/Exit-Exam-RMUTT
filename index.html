@@ -653,6 +653,21 @@ mark{background:color-mix(in srgb,#f59e0b 35%,transparent);color:inherit;border-
 .acCard b{font-size:15px}
 @keyframes fadeIn{from{opacity:0}}
 @media(max-width:480px){#acBtn,.gearBtn,.themeBtn{width:34px;height:34px;flex:none}header .tab,.tab{padding-left:7px;padding-right:7px;font-size:13.5px}}
+
+#gate{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:20px;background:color-mix(in oklab,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transition:opacity .3s}
+#gate.on{opacity:1}
+#gate .gIn{width:min(420px,100%);text-align:center;background:var(--paper);border:1.5px solid color-mix(in oklab,var(--blue) 40%,var(--line));border-radius:24px;padding:26px 20px;box-shadow:0 24px 60px -24px var(--g1)}
+#gate .gEmoji{font-size:44px;line-height:1}
+#gate h2{margin:8px 0 2px;font-size:20px}
+#gate .gQ{margin:6px 0 18px;font-size:26px;font-weight:800;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+#gate .gOpts{display:grid;gap:10px}
+#gate .gOpt{min-height:54px;font-size:18px;font-weight:700}
+#gate .gMsg{min-height:24px;margin:14px 0 4px;font-weight:700}
+#gate .gMsg.bad{color:var(--red,#ef4444)}#gate .gMsg.ok{color:var(--ok,#22c55e)}
+#gate .gHintB{background:none;border:1px dashed var(--line);color:var(--mute);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+#gate .gHint{margin:6px 0 0;padding:8px 12px;border-radius:12px;background:var(--blueBg);color:var(--blue)}
+#gate .gOpt.shake{animation:gShake .4s}
+@keyframes gShake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 </style>
 <script src="config.js"></script>
 <script src="bank.js"></script>
@@ -1258,9 +1273,29 @@ addEventListener('scroll',()=>{if(!spT)spT=requestAnimationFrame(spUp)},{passive
     sp.querySelector('.spCloud').appendChild(wrap);
     document.body.appendChild(sp);document.body.style.overflow='hidden';
     const close=()=>{if(!sp.isConnected||sp.classList.contains('out'))return;sp.classList.add('out');document.body.style.overflow='';scrollTo(0,0);setTimeout(()=>sp.remove(),650)};
-    sp.querySelector('#spGo').onclick=close;
-    sp.addEventListener('click',e=>{if(e.target.closest('.cw'))close()});
-    addEventListener('keydown',e=>{if(e.key==='Enter'&&sp.isConnected)close()});
+    const close2=()=>{close();setTimeout(()=>{window.__acOpen&&window.__acOpen()},350)};
+    const passed=()=>{try{return sessionStorage.getItem('exitexam.gate')==='1'}catch(e){return false}};
+    let gating=false;
+    const gate=()=>{
+      if(passed()){close2();return}
+      if(gating||sp.classList.contains('out'))return;gating=true;
+      const ans=[['DX > พี่หมูน่ารัก',1],['พี่หมูน่ารัก > DX',0]];if(Math.random()<.5)ans.reverse();
+      const g=document.createElement('div');g.id='gate';
+      g.innerHTML='<div class="gIn"><div class="gEmoji">👑</div><h2>ด่านตรวจก่อนเข้าเว็บ</h2><p class="gQ">ใครคือหนึ่งในใต้หล้า ?</p><div class="gOpts">'+ans.map((a,i)=>`<button type="button" class="btn gOpt" data-ok="${a[1]}">${a[0]}</button>`).join('')+'</div><p class="gMsg" id="gMsg" aria-live="polite"></p><button type="button" class="gHintB" id="gHintB">💡 ขอคำใบ้</button><p class="gHint" id="gHint" hidden>💡 คำใบ้: <b>DX N0.1</b></p></div>';
+      sp.appendChild(g);requestAnimationFrame(()=>g.classList.add('on'));
+      const msg=g.querySelector('#gMsg'),hint=g.querySelector('#gHint');
+      g.querySelector('#gHintB').onclick=e=>{hint.hidden=false;e.currentTarget.hidden=true};
+      g.querySelectorAll('.gOpt').forEach(b=>b.onclick=()=>{
+        if(b.dataset.ok==='1'){try{sessionStorage.setItem('exitexam.gate','1')}catch(e){}
+          msg.textContent='ถูกต้อง! เชิญเข้าได้เลย 🎉';msg.className='gMsg ok';g.querySelectorAll('.gOpt').forEach(x=>x.disabled=true);
+          setTimeout(()=>{g.remove();close2()},700)}
+        else{msg.textContent='ผิด! เข้าไม่ได้ 😤 ลองใหม่อีกที';msg.className='gMsg bad';hint.hidden=false;g.querySelector('#gHintB').hidden=true;
+          b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+      });
+    };
+    sp.querySelector('#spGo').onclick=gate;
+    sp.addEventListener('click',e=>{if(e.target.closest('.cw')&&!document.getElementById('gate'))gate()});
+    addEventListener('keydown',e=>{if(e.key==='Enter'&&sp.isConnected&&!document.getElementById('gate'))gate()});
   }
 }
 
@@ -1288,9 +1323,8 @@ addEventListener('scroll',()=>{if(!spT)spT=requestAnimationFrame(spUp)},{passive
   const nav=document.querySelector('header .gearBtn,#setBtn');
   if(nav&&!document.getElementById('acBtn')){const b=document.createElement('button');b.id='acBtn';b.type='button';b.className=nav.className;b.setAttribute('aria-label','เลือกสีธีม');b.textContent='🎨';b.onclick=open;nav.before(b)}
   apply(get());
-  const sp=document.getElementById('spGo');
-  if(sp&&!get()){const old=sp.onclick;sp.addEventListener('click',()=>setTimeout(open,350))}
-  else if(!get()&&!sp)open();
+  window.__acOpen=()=>{if(!get())open()};
+  if(!get()&&!document.getElementById('spGo'))open();
 }
 
 /* --- footer credit --- */
