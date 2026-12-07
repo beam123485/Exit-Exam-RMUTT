@@ -626,6 +626,7 @@ body.trkLock{overflow:hidden}
 #trk .igt em{display:block;font-style:normal;color:var(--mute);font-size:13px}
 #trk .igMore{margin-top:6px}
 #trk .igMore>summary{cursor:pointer;font-size:13px;color:var(--mute);padding:4px 0}
+mark{background:color-mix(in srgb,#f59e0b 35%,transparent);color:inherit;border-radius:4px;padding:0 3px;font-weight:700}
 </style>
 <script src="config.js"></script>
 <script src="bank.js"></script>
@@ -942,36 +943,57 @@ function renderQ(){
     ${c.practice&&a!=null?`<div class="script">${esc(q.sc.split(' / ').join('\n'))}</div>`:''}</div>`}
   const qt=s==='L'&&q.q==='Choose the best response.'?'ฟังประโยค แล้วเลือกคำตอบที่เหมาะสมที่สุด':q.q;
   h+=`<div class="qtext">${qBlank(qt)}</div><div class="opts">`;
-  const hl=(c.hint&&c.hint[c.i])||0,eo=!!(c.elim&&c.elim[c.i]),EL=locked?[]:hintElim(q,hl).concat(eo?elimInfo(q,it).el:[]);
+  const hl=(c.hint&&c.hint[c.i])||0,EL=locked?[]:hintElim(q,hl,it);
   it.o.forEach((oi,k)=>{let cls='';if(a===k)cls='sel';if(EL.includes(oi))cls+=' elim';
     if(locked){if(oi===0)cls='right';else if(a===k)cls='wrong'}
     h+=`<button class="opt ${cls}" data-k="${k}" ${locked?'disabled':''}><span class="b">${'ABCD'[k]}</span><span>${esc(q.a[oi])}</span></button>`});
   h+='</div>';
   h+=`<button class="tipBtn" id="tipB">💡 เทคนิค: ${esc(tipFor(q).t)}</button>`;
-  if(!locked){h+=hintHTML(q,it,hl);h+=elimHTML(q,it,eo)}
+  if(!locked){h+=hintHTML(q,it,hl)}
   if(locked){const ok=it.o[a]===0;h+=`<div class="fb ${ok?'ok':'no'}"><b>${ok?'ถูกต้อง':'ยังไม่ถูก'}</b>${whyBlock(q,it.o[a],true)}</div>`}
   $('#xBody').innerHTML=h;$('#xBody').dataset.qt=q.t;$('#xBody').dataset.qs=q.s;
   $('#xBody').querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(+b.dataset.k));
-  const p=$('#play');if(p)p.onclick=()=>playL();$('#tipB').onclick=tipDlg;const hb=$('#hintB');if(hb)hb.onclick=()=>{const c=st.cur;c.hint=c.hint||{};if((c.hint[c.i]||0)>=3)return;if(!c.hintUsed&&c.mode==='full'&&!c.practice)toast('ใช้คำใบ้แล้ว ชุดนี้จะไม่นับอันดับสอบเต็ม');c.hintUsed=1;c.hint[c.i]=(c.hint[c.i]||0)+1;save();renderQ()};const eb=$('#elimB');if(eb)eb.onclick=()=>{const c=st.cur;c.elim=c.elim||{};if(!c.elim[c.i]&&!c.hintUsed&&c.mode==='full'&&!c.practice)toast('ใช้ทริคตัดช้อยแล้ว ชุดนี้จะไม่นับอันดับสอบเต็ม');c.elim[c.i]=c.elim[c.i]?0:1;if(c.elim[c.i])c.hintUsed=1;save();renderQ()};const vs=$('#vset');if(vs)vs.onclick=voiceDlg;
+  const p=$('#play');if(p)p.onclick=()=>playL();$('#tipB').onclick=tipDlg;const hb=$('#hintB');if(hb)hb.onclick=()=>{const c=st.cur;c.hint=c.hint||{};if((c.hint[c.i]||0)>=4)return;if(!c.hintUsed&&c.mode==='full'&&!c.practice)toast('ใช้ตัวช่วยแล้ว ชุดนี้จะไม่นับอันดับสอบเต็ม');c.hintUsed=1;c.hint[c.i]=(c.hint[c.i]||0)+1;save();renderQ()};const eb=$('#elimB');if(eb)eb.onclick=()=>{const c=st.cur;c.elim=c.elim||{};if(!c.elim[c.i]&&!c.hintUsed&&c.mode==='full'&&!c.practice)toast('ใช้ทริคตัดช้อยแล้ว ชุดนี้จะไม่นับอันดับสอบเต็ม');c.elim[c.i]=c.elim[c.i]?0:1;if(c.elim[c.i])c.hintUsed=1;save();renderQ()};const vs=$('#vset');if(vs)vs.onclick=voiceDlg;
   $('#xFlag').classList.toggle('flagOn',!!c.flag[c.i]);
   $('#xPrev').disabled=c.i===0;
   $('#xNext').textContent=c.i===c.items.length-1?'ส่งข้อสอบ':'ถัดไป ›';
 }
 /* ---------- per-question hints (3 levels, never states the answer outright) ---------- */
-function hintElim(q,lv){const r=(q.id||0)%3,ord=[1,2,3].slice(r).concat([1,2,3].slice(0,r));return lv>=3?[ord[0],ord[1]]:lv>=2?[ord[0]]:[]}
+function hintElim(q,lv,it){const el=elimInfo(q,it).el;return lv>=3?[el[0],el[1]]:lv>=2?[el[0]]:[]}
+const STOPW=new Set('what which who whom whose when where why how does did doing done have has had having will would could should might must shall that this these those with from into about your their there they them then than also were been being are was the and for not you but can may our its his her she him who any all some more most very much many such only just like over under after before while because'.split(' '));
+function hintMark(txt,words){let h=esc(txt);words.filter(Boolean).forEach(w=>{const r=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');h=h.replace(r,'<mark>$1</mark>')});return h}
+function hintKeys(q){const w=((q.q||'').replace(/___/g,' ').match(/[A-Za-z][A-Za-z'’-]{3,}/g)||[]).filter(x=>!STOPW.has(x.toLowerCase()));return [...new Set(w.map(x=>x.toLowerCase()))].slice(0,5)}
+function hintWhy(q,oi){const w=(q.w&&q.w[oi-1])||'';let r=w.split(' — ')[0].replace(/ไม่ตรงกับหลักข้อนี้.*$/,'ไม่เข้ากับโครงสร้างที่ประโยคนี้ต้องการ').replace(/ไม่ใช่ความหมายของ.*$/,'ความหมายไม่ตรงกับคำที่ถูกถาม').trim();return r||'ไม่ตรงกับโจทย์'}
+function hintL1(q){
+  const inf=elimInfo(q),nm=q.t==='Tricky'?'โจทย์หลอก':q.t,out=[];
+  const parts=(q.q||'').split('___');
+  if(q.s==='C'){
+    const m=(q.q||'').split('\n').filter(x=>!/___/.test(x)).pop()||'';
+    if(m)out.push(`<div>คำพูดที่ต้อง “ตอบ”: <mark>${esc(m.replace(/^[AB]:\s*/,''))}</mark></div>`);
+    const b=(q.q||'').split('\n').find(x=>/___/.test(x))||'';const aft=b.split('___')[1];
+    if(aft&&aft.trim())out.push(`<div>ประโยคที่ต่อท้ายช่อง: <mark>${esc(aft.trim())}</mark> — คำตอบต้องต่อกับประโยคนี้ได้ลื่น</div>`);
+  }else if(parts.length>1&&q.s!=='R'&&q.s!=='L'){
+    const bf=parts[0].trim().split(/\s+/).slice(-3).join(' '),af=parts[1].trim().split(/\s+/).slice(0,3).join(' ');
+    out.push(`<div>ดูรอบช่องว่าง: <mark>${esc(bf||'(ต้นประโยค)')}</mark> ___ <mark>${esc(af||'(จบประโยค)')}</mark> — คำรอบช่องบอกชนิดคำ/รูปที่ต้องใช้</div>`);
+  }
+  if(inf.spec&&q.s!=='C')out.push(`<div>คำเด่นในโจทย์: ${hintMark(q.q||'',inf.hits).replace(/\n/g,'<br>')}</div>`);
+  inf.clues.slice(0,inf.spec?2:1).forEach(t=>out.push(`<div>🎯 ${esc(t)}</div>`));
+  if(q.s==='R'||q.s==='L'){const k=hintKeys(q);if(k.length)out.push(`<div>${q.s==='L'?'ฟัง':'หา'}คำเหล่านี้ใน${q.s==='L'?'บทพูด':'บทความ'}: ${k.map(x=>`<mark>${esc(x)}</mark>`).join(' ')}</div>`)}
+  return `<div><b>① จับจุดสำคัญ (${esc(nm)})</b>${out.join('')}</div>`}
+const HLAB=['จับจุดสำคัญ','ตัดตัวเลือกที่ 1','ตัดตัวเลือกที่ 2','ดูหลักการ/หลักฐาน'];
 function hintHTML(q,it,lv){
   const lines=[];
-  const nm=q.t==='Tricky'?'โจทย์หลอก':q.t,tp=tipFor(q);
-  if(lv>=1)lines.push(`<div><b>① แนวคิด</b> ข้อนี้เป็นแนว “${esc(nm)}” — ${esc(tp.p[0])}</div>`);
-  const why=oi=>q.s==='G'?'ไม่เข้ากับโครงสร้างไวยากรณ์ของประโยค':(q.w&&q.w[oi-1])||'ไม่ตรงกับโจทย์';
-  const el=hintElim(q,lv);
-  if(lv>=2){const oi=el[0],pos=it.o.indexOf(oi);lines.push(`<div><b>② ตัดทิ้งได้ 1 ข้อ</b> ตัวเลือก ${'ABCD'[pos]} น่าจะผิด — ${esc(why(oi))}</div>`)}
-  if(lv>=3){const oi=el[1],pos=it.o.indexOf(oi);lines.push(`<div><b>③ ตัดอีก 1 ข้อ</b> ตัวเลือก ${'ABCD'[pos]} ก็น่าจะผิด — ${esc(why(oi))}${q.v?`<div class="evi">ลองดูหลักฐานใน${q.s==='L'?'บทพูด':'บทความ'}: “${esc(q.v.replace(/^[MW]:\s*/,''))}”</div>`:''}</div>`)}
-  return `<button class="tipBtn" id="hintB" type="button"${lv>=3?' disabled':''}>🔎 ${lv>=3?'คำใบ้ข้อนี้หมดแล้ว (เหลือ 2 ตัวเลือก)':'ขอคำใบ้ข้อนี้ ('+lv+'/3)'}</button>${lines.length?`<div class="hintBox">${lines.join('')}</div>`:''}`}
+  if(lv>=1)lines.push(hintL1(q));
+  const el=elimInfo(q,it).el;
+  if(lv>=2){const oi=el[0],pos=it.o.indexOf(oi);lines.push(`<div><b>② ตัดทิ้งได้ 1 ข้อ</b> ตัวเลือก <b>${'ABCD'[pos]}</b> น่าจะผิด — ${esc(hintWhy(q,oi))}</div>`)}
+  if(lv>=3){const oi=el[1],pos=it.o.indexOf(oi);lines.push(`<div><b>③ ตัดอีก 1 ข้อ</b> ตัวเลือก <b>${'ABCD'[pos]}</b> ก็น่าจะผิด — ${esc(hintWhy(q,oi))}</div>`)}
+  if(lv>=4){const ev=q.v||q.sc||'',left=[0,1,2,3].filter(k=>!el.includes(it.o[k])).map(k=>'ABCD'[k]).join(' / ');
+    lines.push(`<div><b>④ ${ev?'หลักฐาน':'หลักการ'}</b> เหลือ ${left} ให้เทียบ${ev?`กับ${q.s==='L'?'บทพูด':'บทความ'}: <div class="evi">“${esc(String(ev).replace(/^[MW]:\s*/,''))}”</div>`:`กับหลักนี้: <div class="evi">${esc(q.y||q.e||'')}</div>`}</div>`)}
+  return `<button class="tipBtn" id="hintB" type="button"${lv>=4?' disabled':''}>💡 ${lv>=4?'ตัวช่วยข้อนี้ครบแล้ว (เหลือ 2 ตัวเลือก)':'ขอตัวช่วยข้อนี้ — '+HLAB[lv]+' ('+lv+'/4)'}</button>${lines.length?`<div class="hintBox">${lines.join('')}</div>`:''}`}
 
 /* ---------- per-question elimination trick (rule-based, every question) ---------- */
 const ELR={
-'Tenses & Sentence structure':[[/\b(yesterday|last (night|week|month|year|summer)|ago|in (19|20)\d\d)\b/i,'มีคำบอกอดีต (yesterday / ago / last…) → ใช้ Past Simple (V2) ตัดตัวเลือกที่เป็น will / V1 / have+V3'],[/\b(now|at the moment|currently|right now|look!|listen!|at present)\b/i,'มีคำว่า now / at the moment → ต้องเป็น is/am/are + V-ing ตัดตัวเลือกที่ไม่มี -ing'],[/\b(since|for \w+ (years?|months?|weeks?|days?|hours?)|already|yet|just|ever|never|so far|recently)\b/i,'มี since / for / already / yet / ever → Present Perfect (have/has + V3)'],[/\b(tomorrow|next (week|month|year|time)|tonight|soon|in the future)\b/i,'มีคำบอกอนาคต (tomorrow / next…) → will / be going to'],[/\b(every (day|week|morning|year)|always|usually|often|sometimes|on (mondays|sundays|weekends))\b/i,'มีคำบอกนิสัย (every / always / usually) → Present Simple; ประธาน he/she/it ต้องเติม s/es'],[/\bwhile\b|\bwhen\b.*\b(was|were)\b|\bwas\b.*\bwhen\b/i,'มี while / เหตุการณ์ซ้อนกัน → ตัวที่ “กำลังทำอยู่” ใช้ was/were + V-ing'],[/\bby the time|before .* had|after .* had|had\b/i,'เหตุการณ์ที่เกิดก่อนในอดีต → Past Perfect (had + V3)'],[/\b(he|she|it|[A-Z][a-z]+|my (mother|father|brother|sister|friend))\b\s*___/,'ประธานเอกพจน์ (he/she/it/ชื่อคน) → เช็ก s/es หรือ is/was/has']],
+'Tenses & Sentence structure':[[/\b(yesterday|last (night|week|month|year|summer)|ago|in (19|20)\d\d)\b/i,'มีคำบอกอดีต (yesterday / ago / last…) → ใช้ Past Simple (V2) ตัดตัวเลือกที่เป็น will / V1 / have+V3'],[/\b(now|at the moment|currently|right now|look!|listen!|at present)\b/i,'มีคำว่า now / at the moment → ต้องเป็น is/am/are + V-ing ตัดตัวเลือกที่ไม่มี -ing'],[/\b(since|for \w+ (years?|months?|weeks?|days?|hours?)|already|yet|just|ever|never|so far|recently)\b/i,'มี since / for / already / yet / ever → Present Perfect (have/has + V3)'],[/\b(tomorrow|next (week|month|year|time)|tonight|soon|in the future)\b/i,'มีคำบอกอนาคต (tomorrow / next…) → will / be going to'],[/\b(every (day|week|morning|year)|always|usually|often|sometimes|on (mondays|sundays|weekends))\b/i,'มีคำบอกนิสัย (every / always / usually) → Present Simple; ประธาน he/she/it ต้องเติม s/es'],[/\bwhile\b|\bwhen\b.*\b(was|were)\b|\bwas\b.*\bwhen\b/i,'มี while / เหตุการณ์ซ้อนกัน → ตัวที่ “กำลังทำอยู่” ใช้ was/were + V-ing'],[/\bby the time|before .* had|after .* had|had\b/i,'เหตุการณ์ที่เกิดก่อนในอดีต → Past Perfect (had + V3)']],
 'Prepositions':[[/\b(o'clock|\d{1,2}[:.]\d{2}|noon|midnight|night|at the weekend)\b/i,'ตัวเลขเวลา/จุดเวลา → at (at 5 o’clock, at night)'],[/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|weekend|birthday|christmas|\d{1,2}(st|nd|rd|th)|morning of)\b/i,'วัน / วันที่ / วันพิเศษ → on'],[/\b(january|february|march|april|may|june|july|august|september|october|november|december|spring|summer|autumn|winter|(19|20)\d\d|the morning|the afternoon|the evening)\b/i,'เดือน / ปี / ฤดู / ช่วงของวัน → in'],[/\b(arrive|arrived)\b/i,'arrive in = เมือง/ประเทศ, arrive at = สถานที่เล็ก'],[/\b(depend|rely|listen|wait|look|belong|laugh|agree|good|bad|interested|afraid|proud|worried|married)\b/i,'คำนี้มี preposition คู่ติดกันตายตัว (depend on, listen to, good at, interested in…)']],
 'Gerunds & Infinitives':[[/\b(enjoy|enjoys|enjoyed|avoid|finish|mind|keep|suggest|consider|practice|practise|quit|stop|miss|imagine|deny|admit|give up|can't help|look forward to)\b/i,'กริยาหน้าช่องกลุ่ม enjoy / avoid / finish / mind / keep / suggest → ตามด้วย V-ing'],[/\b(want|hope|decide|plan|agree|refuse|promise|learn|need|afford|expect|would like|manage|fail|offer|seem|wish)\b/i,'กริยากลุ่ม want / hope / decide / plan / need → ตามด้วย to + V1'],[/\b(can|could|will|would|should|must|may|might|let|make|help)\b/i,'หลัง modal / let / make → V1 เปล่า (ไม่มี to / ไม่มี -ing)'],[/\b(in|on|at|of|for|about|by|without|after|before|to be|is|are|was|were)\s*___/i,'หลังบุพบท → V-ing เสมอ (ยกเว้นเป็น “to + V” ที่เป็น infinitive จริง)']],
 'Comparisons':[[/\bthan\b/i,'เห็น than → ต้องเป็น comparative (-er / more…) ตัด the …est / as…as'],[/\bthe\b.*\b(in|of)\b/i,'เห็น the … in/of … → ต้องเป็น superlative (the -est / the most)'],[/\bas\s*___|___\s*as\b|\bas\b.*\bas\b/i,'โครงสร้าง as … as → ใช้ adjective ช่องเดิม (ห้ามเติม -er / more)'],[/./,'คำสั้น 1 พยางค์ → -er/-est; 3 พยางค์ขึ้นไป → more/most; ห้ามใช้ซ้อน (more taller ❌)']],
@@ -990,26 +1012,18 @@ const ELR={
 'Announcement':[[/\b(when|what time|date|day)\b/i,'ถามเวลา/วัน → จดตัวเลขที่ได้ยิน ระวังตัวหลอกที่เป็นเวลา “เดิม” ก่อนเปลี่ยน'],[/\b(where|place|gate|platform|room)\b/i,'ถามสถานที่ → จับ gate/platform/ห้อง ตัวหลังสุดที่ประกาศ'],[/./,'ประกาศมักบอก ใคร-ที่ไหน-เมื่อไร-ให้ทำอะไร: ตัดตัวเลือกที่ไม่ตรงหัวข้อที่ถูกถาม']]
 };
 const ABS=/\b(always|never|only|all|every|everyone|nobody|no one|none|must|completely|absolutely)\b/i;
+const CHK=[['มีคำบอกอดีต',/^(?!.*\b(will|have|has|am|is|are|which|who|that|whom|whose|where|when)\b).*(ed|was|were|had|did|went|took|made|saw|came|got|gave|found|bought|wrote|ran|built|told|began|left|met|held|sent|paid|said|knew|thought|ate|drank|flew|sold|stood|lost|felt|kept|read|spoke|broke|drove|chose)\b/i],['มีคำว่า now',/ing\b/i],['มี since',/\b(have|has|had)\b/i],['มีคำบอกอนาคต',/^(?!.*\b(have|has|had)\b).*\b(will|going to|am|is|are)\b/i],['มีคำบอกนิสัย',/^(?!.*(ing\b|\bwill\b|\b(have|has|had|which|who|that|whom|whose|where|when)\b))/i],['มี while',/ing\b|\bwas\b|\bwere\b/i],['เหตุการณ์ที่เกิดก่อน',/\bhad\b/i],['ตัวเลขเวลา/จุดเวลา',/^at\b/i],['วัน / วันที่',/^on\b/i],['เดือน / ปี',/^in\b/i],['กริยาหน้าช่องกลุ่ม',/ing\b/i],['กริยากลุ่ม want',/^to\b/i],['หลัง modal / let',/^(?!to\b)(?!.*ing\b)/i],['หลังบุพบท',/ing\b/i],['เห็น than',/er\b|\bmore\b|\bless\b|better|worse/i],['เห็น the',/est\b|\bmost\b|\bleast\b|best|worst/i],['if + Present',/\b(will|can|may|must|won't)\b/i],['if + Past',/\b(would|could|might)\b/i],['if + had',/\b(would|could|might) have\b/i]];
 function elimInfo(q,it){
   const rules=ELR[q.t]||[[/./,'อ่านโจทย์ให้ครบ แล้วตัดตัวเลือกที่ไม่เข้ากับบริบทก่อน']];
-  const txt=(q.q||'')+' ';let clues=[];
-  for(const [re,t] of rules){if(re.test(txt)&&clues.length<3&&!clues.includes(t))clues.push(t)}
+  const txt=(q.q||'')+' ';let clues=[],hits=[];
+  for(const [re,t] of rules){const m=re.exec(txt),ck=CHK.find(([k])=>t.startsWith(k));if(m&&ck&&!ck[1].test(String(q.a[0]||'')))continue;if(m&&clues.length<3&&!clues.includes(t)){clues.push(t);if(re.source!=='.'&&m[0].trim())hits.push(m[0].trim())}}
+  const spec=hits.length>0;
   if(!clues.length)clues.push('ตัดตัวเลือกที่ไม่เข้ากับบริบทของประโยคก่อน');
   const wrong=[1,2,3];
-  /* prefer options with absolute words (suspicious) for non-grammar, else rotate by id */
   const r=(q.id||0)%3;let ord=wrong.slice(r).concat(wrong.slice(0,r));
   if(q.s!=='G'){const ab=wrong.filter(i=>ABS.test(q.a[i]||''));ord=ab.concat(ord.filter(i=>!ab.includes(i)))}
-  const el=ord.slice(0,2);
-  const why=oi=>q.s==='G'?'ขัดกับ clue ข้างบน':(q.w&&q.w[oi-1])||'ไม่ตรงกับโจทย์';
-  return{clues,el,why,abs:q.s!=='G'&&wrong.some(i=>ABS.test(q.a[i]||''))}
+  return{clues,hits,spec,el:ord.slice(0,2),abs:q.s!=='G'&&wrong.some(i=>ABS.test(q.a[i]||''))}
 }
-function elimHTML(q,it,open){
-  const inf=elimInfo(q,it);
-  const btn=`<button class="tipBtn" id="elimB" type="button">✂️ ทริคตัดช้อยข้อนี้ ${open?'(ซ่อน)':''}</button>`;
-  if(!open)return btn;
-  const L=inf.clues.map(t=>`<div>🎯 ${esc(t)}</div>`).join('');
-  const E=inf.el.map(oi=>{const pos=it.o.indexOf(oi);return `<div>✂️ ตัดข้อ <b>${'ABCD'[pos]}</b> ได้ — ${esc(inf.why(oi))}</div>`}).join('');
-  return btn+`<div class="hintBox elimBox"><div class="elimT">ทริคตัดช้อยเฉพาะข้อนี้ (${esc(q.t==='Tricky'?'โจทย์หลอก':q.t)})</div>${L}${E}${inf.abs?'<div class="small muted">* ตัวเลือกที่มีคำสุดโต่ง always / never / all / only มักผิด</div>':''}</div>`}
 function choose(k){const c=st.cur;if(c.practice&&c.ans[c.i]!=null)return;c.ans[c.i]=k;save();renderQ()}
 function go(d){const c=st.cur;stopSpeak();const n=c.i+d;if(n<0)return;if(n>=c.items.length){submitAsk();return}c.i=n;save();renderQ();window.scrollTo(0,0)}
 /* ---------- speech ---------- */
