@@ -2445,7 +2445,7 @@ window.renderGram=list;
   addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.getElementById('onlP');if(p)p.remove()}});
   const ping=async()=>{
     if(document.hidden)return;
-    try{const r=await fetch(url+'?online=1&sid='+sid+'&name='+encodeURIComponent(myName())+'&act='+act()+'&_='+Date.now());const d=await r.json();
+    try{const r=await fetch(url+'?online=1&cid='+sid+'&name='+encodeURIComponent(myName())+'&act='+act()+'&_='+Date.now());const d=await r.json();
       if(d&&d.ok&&typeof d.online==='number'){fails=0;okOnce=true;count=Math.max(1,d.online);users=Array.isArray(d.users)?d.users:[];putPill();render()}
       else{lastErr=d&&d.rows?'สคริปต์ยังเป็นเวอร์ชันเก่า':'เซิร์ฟเวอร์ตอบไม่ถูกต้อง';++fails;if(!okOnce)pill.hidden=chip.hidden=true}}catch(e){lastErr='เชื่อมต่อไม่ได้';++fails;if(!okOnce)pill.hidden=chip.hidden=true}
     const pn=document.getElementById('onlP');if(pn)fill(pn);
