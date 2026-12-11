@@ -734,6 +734,58 @@ header.top .tab.isNew::after{content:"ใหม่";display:inline-block;margin-
 @keyframes gIn{from{opacity:0;transform:translateY(-6px)}}
 #gBan{display:flex;align-items:center;gap:12px;width:min(520px,100%);margin:14px auto 0;padding:12px 14px;border-radius:18px;border:1.5px solid color-mix(in oklab,var(--blue) 45%,var(--line));background:linear-gradient(135deg,color-mix(in oklab,var(--a1) 16%,var(--paper)),var(--paper));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 #gBan .gBe{font-size:28px}#gBan span:nth-child(2){flex:1;display:flex;flex-direction:column}#gBan small{color:var(--mute)}#gBan .gBg{font-weight:700;color:var(--blue);white-space:nowrap}
+#onl{display:flex;align-items:center;gap:8px;width:max-content;margin:0 auto 10px;padding:6px 14px;border-radius:999px;background:color-mix(in oklab,#22c55e 14%,var(--paper));border:1px solid color-mix(in oklab,#22c55e 40%,var(--line));font-size:14px;color:var(--ink)}
+#onl i{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:onlP 1.8s infinite}
+#onl b{font-variant-numeric:tabular-nums}
+@keyframes onlP{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+#onl{cursor:pointer;font:inherit}#onl u{text-decoration:none;color:var(--blue);font-weight:700;font-size:13px;margin-left:2px}
+#onlH{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 10px;border-radius:999px;border:1px solid color-mix(in oklab,#22c55e 40%,var(--line));background:color-mix(in oklab,#22c55e 12%,var(--paper));color:var(--ink);font:700 13px/1 inherit;cursor:pointer;flex:none}
+#onlH i{width:8px;height:8px;border-radius:50%;background:#22c55e;animation:onlP 1.8s infinite}
+#onlP{position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:70px 12px 12px}
+#onlP .onlBox{width:min(400px,100%);max-height:calc(100vh - 90px);display:flex;flex-direction:column;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 20px 50px -15px rgba(0,0,0,.6);animation:gIn .25s}
+.onlHd{display:flex;justify-content:space-between;align-items:center}.onlX{background:none;border:0;color:var(--mute);font-size:18px;cursor:pointer;padding:4px 8px}
+.onlSum{font-size:14px;color:var(--mute);margin:6px 0 10px}.onlSum b{color:var(--ink)}
+.onlList{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.onlList li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.onlList li.me{border-color:var(--blue)}
+.onlAv{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--blueBg);color:var(--blue);font-weight:800;flex:none}
+.onlN{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.onlN em{font-style:normal;color:var(--blue);font-weight:400}.onlN i{color:var(--mute);font-weight:400}
+.onlA{font-size:12.5px;color:var(--mute);white-space:nowrap}.onlA.ex{color:#22c55e;font-weight:700}
+.onlNote{font-size:12px;color:var(--mute);margin:10px 0 0}.onlEmpty{justify-content:center;color:var(--mute)}
+@media(max-width:440px){#onlH{padding:0 8px}}
+.ig-fig{margin:0 0 14px;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.ig-t{font-weight:800;margin-bottom:10px}.ig-cap{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--ink);opacity:.9;padding:8px 10px;border-radius:10px;background:color-mix(in oklab,var(--gc) 10%,transparent)}
+/* timeline */
+.ig-tl{padding:28px 6px 6px}.ig-tlLine{position:relative;height:4px;background:var(--line);border-radius:4px;margin:26px 0 8px}
+.ig-tlNow{position:absolute;left:50%;top:-30px;transform:translateX(-50%);font-size:11px;color:var(--mute)}.ig-tlNow::after{content:"";position:absolute;left:50%;top:18px;width:2px;height:24px;background:var(--mute);opacity:.5}
+.ig-dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--mute)}.ig-dot.c{background:var(--gc)}
+.ig-span{position:absolute;top:-3px;height:10px;border-radius:6px;background:color-mix(in oklab,var(--gc) 55%,transparent)}.ig-span.b{background:var(--gc)}
+.ig-dot em,.ig-span em{position:absolute;top:16px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:11.5px;font-weight:700}
+.ig-span em{top:-22px}
+.ig-tlLab{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-top:22px}.ig-tlS{text-align:center;font-size:13px;margin-top:6px}
+/* equation */
+.ig-eq{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center}.ig-ch{padding:10px 14px;border-radius:12px;font-weight:800;background:var(--paper);border:2px solid var(--line)}
+.ig-ch.a{border-color:var(--gc)}.ig-ch.b{background:var(--gc);color:#fff;border-color:var(--gc)}.ig-plus{font-size:20px;color:var(--mute)}
+.ig-eqE{margin-top:10px;display:grid;gap:6px}.ig-eqE div{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:14px}.ig-eqE b{font-family:ui-monospace,monospace}.ig-eqE span{color:var(--mute)}
+/* flow */
+.ig-flow{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;justify-content:center}.ig-st{flex:1 1 120px;padding:10px;border-radius:12px;background:var(--paper);border:1.5px solid var(--gc);text-align:center;display:flex;flex-direction:column;gap:4px}
+.ig-st span{font-size:13px;color:var(--mute)}.ig-arr{align-self:center;font-style:normal;color:var(--gc);font-weight:800}
+@media(max-width:480px){.ig-flow{flex-direction:column}.ig-arr{transform:rotate(90deg)}}
+/* compare */
+.ig-cmp{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}.ig-col{padding:10px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line);font-size:14px;display:flex;flex-direction:column;gap:5px}
+.ig-col h4{margin:0 0 4px;font-size:14.5px;color:var(--gc)}.ig-col.r h4{color:var(--ink)}.ig-vs{align-self:center;font-weight:900;color:var(--mute);font-size:13px}
+@media(max-width:480px){.ig-cmp{grid-template-columns:1fr}.ig-vs{justify-self:center}}
+/* scale */
+.ig-sc{display:grid;gap:8px}.ig-scr{display:grid;grid-template-columns:120px 1fr 42px;gap:8px;align-items:center;font-size:14px}.ig-bar{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.ig-bar i{display:block;height:100%;background:var(--gc);border-radius:9px}.ig-scr em{font-style:normal;color:var(--mute);text-align:right;font-size:12.5px}
+/* nest */
+.ig-nb{border:2px solid var(--gc);border-radius:16px;padding:10px;background:color-mix(in oklab,var(--gc) 6%,transparent)}.ig-nb .ig-nb{margin-top:8px;background:color-mix(in oklab,var(--gc) 10%,var(--paper))}
+.ig-nh{display:flex;gap:10px;align-items:baseline}.ig-nh b{font-size:20px;color:var(--gc);min-width:28px}.ig-nh span{font-size:13.5px}
+/* tree */
+.ig-tree{display:flex;flex-direction:column;align-items:center;gap:10px}.ig-q{padding:8px 16px;border-radius:999px;background:var(--gc);color:#fff;font-weight:800}
+.ig-br{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:100%;position:relative}.ig-leaf{padding:10px;border-radius:12px;background:var(--paper);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:4px;text-align:center;font-size:13.5px}.ig-leaf b{color:var(--gc);font-size:15px}
+/* grid */
+.ig-grid{display:grid;gap:4px;font-size:13.5px;overflow-x:auto}.ig-gr{display:grid;grid-template-columns:repeat(var(--cols),minmax(80px,1fr));gap:4px}
+.ig-gr>*{padding:8px;border-radius:8px;background:var(--paper)}.ig-gh>*{background:var(--gc);color:#fff}.ig-g0{font-weight:800;color:var(--gc)}
 .ihMini{display:inline-flex}.ihMini svg{display:block}
 header .brand > i{display:none}
 .hubT{color:var(--a1);margin-left:2px}
@@ -2178,6 +2230,77 @@ const GL=[
  tr:['มีจุลภาคคั่นหน้า relative → ห้ามใช้ that','whose ต้องตามด้วยคำนามทันที'],
  q:[['The woman ___ lives next door is a doctor.',['who','which','where','whose'],'แทนคน → who'],['___ the rain, we played football.',['Despite','Although','Because','But'],'ตามด้วยคำนาม + ขัดแย้ง → Despite'],['This is the hotel ___ we stayed.',['where','which','who','when'],'สถานที่ → where']]}
 ];
+/* --- infographics for grammar lessons --- */
+const IGX=(function(){
+const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R={
+ tl:g=>`<div class="ig-tl"><div class="ig-tlLine"><span class="ig-tlNow"></span>${g.m.map(m=>m.x2!=null?`<i class="ig-span ${m.c||''}" style="left:${m.x}%;width:${m.x2-m.x}%"><em>${E(m.t)}</em></i>`:`<i class="ig-dot ${m.c||''}" style="left:${m.x}%"><em>${E(m.t)}</em></i>`).join('')}</div><div class="ig-tlLab"><span>อดีต</span><span>ปัจจุบัน</span><span>อนาคต</span></div>${g.s?`<div class="ig-tlS">${E(g.s)}</div>`:''}</div>`,
+ eq:g=>`<div class="ig-eq">${g.p.map(p=>`<span class="ig-ch ${p[1]||''}">${E(p[0])}</span>`).join('<b class="ig-plus">+</b>')}</div>${g.e?`<div class="ig-eqE">${g.e.map(x=>`<div><b>${E(x[0])}</b><span>${E(x[1])}</span></div>`).join('')}</div>`:''}`,
+ flow:g=>`<div class="ig-flow">${g.s.map(s=>`<div class="ig-st"><b>${E(s[0])}</b>${s[1]?`<span>${E(s[1])}</span>`:''}</div>`).join('<i class="ig-arr">➜</i>')}</div>`,
+ cmp:g=>`<div class="ig-cmp">${[g.l,g.r].map((c,i)=>`<div class="ig-col ${i?'r':'l'}"><h4>${E(c[0])}</h4>${c[1].map(x=>`<div>${E(x)}</div>`).join('')}</div>`).join(`<div class="ig-vs">${E(g.v||'VS')}</div>`)}</div>`,
+ scale:g=>`<div class="ig-sc">${g.i.map(x=>`<div class="ig-scr"><b>${E(x[0])}</b><span class="ig-bar"><i style="width:${x[1]}%"></i></span><em>${x[1]}%</em></div>`).join('')}</div>`,
+ nest:g=>`<div class="ig-nest">${g.i.reduceRight((inner,x,i)=>`<div class="ig-nb n${i}"><div class="ig-nh"><b>${E(x[0])}</b><span>${E(x[1])}</span></div>${inner}</div>`,'')}</div>`,
+ tree:g=>`<div class="ig-tree"><div class="ig-q">${E(g.q)}</div><div class="ig-br">${g.b.map(b=>`<div class="ig-leaf"><span>${E(b[0])}</span><b>${E(b[1])}</b></div>`).join('')}</div></div>`,
+ grid:g=>`<div class="ig-grid" style="--cols:${g.h.length}"><div class="ig-gr ig-gh">${g.h.map(h=>`<b>${E(h)}</b>`).join('')}</div>${g.r.map(r=>`<div class="ig-gr">${r.map((c,i)=>`<span${i===0?' class="ig-g0"':''}>${E(c)}</span>`).join('')}</div>`).join('')}</div>`
+};
+const D={
+tobe:[
+ {k:'tree',t:'เลือก is / am / are ยังไง',q:'ดูประธานตัวจริงก่อน',b:[['I','am'],['คนเดียว / สิ่งเดียว / นับไม่ได้','is'],['You / We / They / หลายคน','are']],c:'หาประธาน "ตัวจริง" แล้วเลือกตามสามช่องนี้ อดีตเปลี่ยน is/am → was และ are → were'},
+ {k:'cmp',t:'คำหลอกที่ข้อสอบชอบใช้',l:['ถือเป็นเอกพจน์ (is)',['each / every / everyone','news, information, advice','One of the …','The number of …','Mathematics, Physics']],r:['ถือเป็นพหูพจน์ (are)',['police, people','trousers, glasses','A number of …','both A and B']],v:'⚖️',c:'ท่องสองฝั่งนี้ให้ขึ้นใจ ข้อสอบมักวางคำพวกนี้ไว้ข้างหน้าเพื่อหลอกให้เลือกผิด'}],
+map:[
+ {k:'grid',t:'ตาราง 4 Tense หลักที่ออกบ่อย',h:['Tense','สูตร','คำสังเกต'],r:[['Present Simple','V1 / V-s','every day, usually'],['Present Continuous','is/am/are + V-ing','now, Look!'],['Past Simple','V2','yesterday, ago'],['Present Perfect','have/has + V3','since, for, already']],c:'ข้อสอบส่วนใหญ่วนอยู่ 4 ตัวนี้ ให้หาคำสังเกตในโจทย์แล้วจับคู่กับแถวในตาราง'},
+ {k:'tl',t:'แต่ละ Tense อยู่ตรงไหนบนเส้นเวลา',m:[{x:12,t:'Past (V2)'},{x:30,x2:52,t:'Present Perfect',c:'b'},{x:50,t:'Now (V-ing)',c:'c'},{x:84,t:'Future (will)'}],s:'Present Perfect = เริ่มในอดีต ลากยาวมาถึงตอนนี้',c:'ดูว่าเหตุการณ์จบในอดีต (V2) ลากมาถึงตอนนี้ (have V3) กำลังเกิด (V-ing) หรือยังไม่เกิด (will)'}],
+ps:[
+ {k:'eq',t:'สูตรเติม s',p:[['He / She / It / ชื่อคนเดียว','a'],['V1 + s / es','b']],e:[['work → works','ทั่วไปเติม s'],['go → goes, watch → watches','ลงท้าย o, ch, sh, s, x เติม es'],['study → studies','พยัญชนะ + y เปลี่ยนเป็น ies']],c:'ประธานเอกพจน์บุรุษที่ 3 เท่านั้นที่ต้องเติม s ถ้าเป็นปฏิเสธใช้ doesn\'t แล้วกริยากลับเป็น V1'},
+ {k:'tl',t:'Present Simple = ทำซ้ำ ๆ เป็นประจำ',m:[{x:10,t:'Mon'},{x:30,t:'Tue'},{x:50,t:'Wed',c:'c'},{x:70,t:'Thu'},{x:90,t:'Fri'}],s:'เกิดซ้ำ ๆ ทั้งอดีต ปัจจุบัน อนาคต → กิจวัตร/ความจริง',c:'จุดกระจายทั่วเส้นเวลา หมายถึงทำเป็นประจำ จึงมักมาคู่กับ every day, usually, always'}],
+pas:[
+ {k:'flow',t:'เปลี่ยนประโยคเป็นอดีต',s:[['บอกเล่า','I worked.'],['ปฏิเสธ','I didn\'t work.'],['คำถาม','Did you work?']],c:'พอมี did / didn\'t แล้ว กริยาหลักต้องกลับเป็น V1 เสมอ (did + went ✗)'},
+ {k:'tl',t:'Past Simple = จบแล้ว มีเวลาชัด',m:[{x:18,t:'yesterday',c:'c'},{x:34,t:'2 days ago',c:'c'},{x:50,t:'ตอนนี้'}],s:'เหตุการณ์เป็นจุด ๆ ในอดีต และไม่ลากมาถึงปัจจุบัน',c:'ถ้าเห็นคำบอกเวลาอดีตชัด ๆ (yesterday, ago, last, in 2019) ให้ตอบ V2'}],
+pp:[
+ {k:'tl',t:'since vs for บนเส้นเวลา',m:[{x:15,t:'since 2020',c:'c'},{x:15,x2:50,t:'for 5 years',c:'b'},{x:50,t:'ตอนนี้'}],s:'since = จุดเริ่ม · for = ความยาวของช่วง',c:'ทั้งคู่ใช้กับ have/has + V3 เพราะเริ่มในอดีตแล้วยังต่อเนื่องถึงตอนนี้'},
+ {k:'cmp',t:'Past Simple vs Present Perfect',l:['Past Simple (V2)',['I lost my keys yesterday.','จบแล้ว มีเวลาอดีตชัด','yesterday, ago, last']],r:['Present Perfect (have V3)',['I have lost my keys.','ผลยังอยู่ (ยังหาไม่เจอ)','since, for, already, yet, ever']],c:'ถามตัวเองว่า "ยังเกี่ยวกับตอนนี้ไหม" ถ้าใช่ → have V3 ถ้ามีเวลาอดีตชัด → V2'}],
+cont:[
+ {k:'tl',t:'เหตุการณ์ยาวกับเหตุการณ์แทรก',m:[{x:15,x2:60,t:'was cooking (ยาว)',c:'b'},{x:38,t:'phone rang (แทรก)',c:'c'}],s:'was/were + V-ing = กำลังทำอยู่ · V2 = มาแทรก',c:'ประโยคที่มี when มักใช้ was V-ing กับเหตุการณ์ยาว และ V2 กับเหตุการณ์สั้นที่มาแทรก'},
+ {k:'cmp',t:'ใช้ -ing ได้ / ไม่ได้',l:['ใช้ -ing ได้ (การกระทำ)',['work, play, cook','read, write, drive','I am reading.']],r:['ไม่ใช้ -ing (สภาวะ)',['know, like, love, want','need, believe, understand','I know ✓ / I am knowing ✗']],c:'กริยาที่เป็นความรู้สึกหรือความรู้ ไม่ใช้รูปกำลังทำ แม้ในประโยคจะมี now'}],
+fut:[
+ {k:'tree',t:'will หรือ going to',q:'ตัดสินใจเมื่อไร?',b:[['เพิ่งตัดสินใจตอนพูด / คาดเดา','will + V1'],['วางแผนไว้แล้ว / มีหลักฐานเห็นอยู่','be going to + V1'],['นัดหมายแน่นอนแล้ว','is/am/are + V-ing']],c:'ถ้าโจทย์บอกว่า "จองตั๋วแล้ว" หรือ "ฟ้ามืดมาก" ให้เลือก going to'},
+ {k:'eq',t:'กับดัก when / if + อนาคต',p:[['If / When + V1','a'],['will + V1','b']],e:[['If it rains, I will stay home.','ส่วน if ใช้ V1'],['If it will rain ✗','ห้ามมี will ในส่วนเงื่อนไข']],c:'ถึงจะพูดถึงอนาคต แต่ส่วนที่ขึ้นต้นด้วย if / when ยังใช้ Present Simple'}],
+pv:[
+ {k:'flow',t:'Active → Passive ใน 3 ขั้น',s:[['1. ย้ายกรรมขึ้นหน้า','Tom wrote the report → The report …'],['2. ใส่ be ตาม Tense','wrote (อดีต) → was'],['3. กริยาเป็น V3 (+ by)','was written by Tom']],c:'ทำตามสามขั้นนี้ได้ทุก Tense: ประธานใหม่ + be ที่ผันแล้ว + V3'},
+ {k:'grid',t:'be ในแต่ละ Tense',h:['Tense','Passive','ตัวอย่าง'],r:[['ปัจจุบัน','is / are + V3','is spoken'],['อดีต','was / were + V3','was built'],['Perfect','has / have been + V3','has been sent'],['กำลัง','is being + V3','is being repaired'],['Modal','will / must + be + V3','must be signed']],c:'จำแค่ว่า Passive = be + V3 แล้วผัน be ตามเวลาในประโยค'}],
+md:[
+ {k:'scale',t:'ระดับความบังคับ',i:[['must',100],['have to',90],['should',65],['may / might',40],['don\'t have to',10]],c:'ยิ่งแท่งยาว ยิ่งบังคับมาก ส่วน don\'t have to แปลว่าไม่จำเป็น ไม่ได้แปลว่าห้าม'},
+ {k:'cmp',t:'mustn\'t vs don\'t have to',l:['mustn\'t = ห้าม',['You mustn\'t smoke here.','ทำแล้วผิดกฎ','ป้าย No…, fire lane']],r:['don\'t have to = ไม่จำเป็น',['You don\'t have to come.','จะทำหรือไม่ทำก็ได้','optional, we provide…']],c:'ถ้าโจทย์บอกว่าเป็นทางเลือกหรือมีให้แล้ว ให้ตอบ don\'t have to'}],
+gi:[
+ {k:'cmp',t:'กลุ่มกริยาที่ต้องจำ',l:['+ V-ing',['enjoy, finish, avoid','mind, suggest, keep','consider, deny, admit','give up, can\'t help']],r:['+ to V1',['want, decide, hope','plan, agree, refuse','promise, manage, afford','expect, learn, need']],v:'🧩',c:'แบ่งเป็นสองถังแล้วท่อง ข้อสอบมักออกคำในสองกลุ่มนี้'},
+ {k:'tree',t:'คำที่ความหมายเปลี่ยนตามรูป',q:'stop / remember / forget',b:[['stop + V-ing','เลิกทำ'],['stop + to V1','หยุดเพื่อไปทำ'],['remember + to V1','อย่าลืมทำ (ยังไม่ทำ)'],['remember + V-ing','จำได้ว่าเคยทำ']],c:'ดูว่าการกระทำนั้นเกิดแล้ว (V-ing) หรือยังไม่เกิด (to V1)'}],
+cp:[
+ {k:'flow',t:'ขั้นของการเปรียบเทียบ',s:[['ธรรมดา','tall'],['ขั้นกว่า (2 สิ่ง)','taller than'],['ขั้นสุด (3+ สิ่ง)','the tallest']],c:'มี than → ขั้นกว่า มี the / of all / in the world → ขั้นสุด'},
+ {k:'tree',t:'เติม -er หรือใช้ more',q:'คำยาวกี่พยางค์?',b:[['1 พยางค์','-er / the -est (cheap)'],['ลงท้าย y','-ier / the -iest (happy)'],['2–3 พยางค์ขึ้นไป','more / the most (difficult)'],['คำพิเศษ','good-better · bad-worse']],c:'ห้ามใช้ซ้อน เช่น more cheaper ✗ และขั้นสุดต้องมี the เสมอ'}],
+if:[
+ {k:'grid',t:'If 4 แบบในตารางเดียว',h:['แบบ','ส่วน If','ส่วนผล'],r:[['0 ความจริง','V1','V1'],['1 เป็นไปได้','V1','will + V1'],['2 สมมติตอนนี้','V2 / were','would + V1'],['3 สมมติอดีต','had + V3','would have + V3']],c:'ดูกริยาในส่วน If แล้วไล่ตามแถว ส่วนผลจะถูกล็อกไว้แล้ว'},
+ {k:'tl',t:'แต่ละแบบพูดถึงเวลาไหน',m:[{x:18,t:'แบบ 3: อดีตที่พลาดไป',c:'b'},{x:50,t:'แบบ 2: ตอนนี้ (ไม่จริง)',c:'c'},{x:82,t:'แบบ 1: อนาคต (มีโอกาส)'}],c:'แบบ 0 เป็นความจริงทุกเวลา ส่วนแบบ 1–3 ไล่จากอนาคตกลับไปอดีต ยิ่งเป็นอดีตยิ่งถอยกาลลึก'}],
+pr:[
+ {k:'nest',t:'in / on / at ตามขนาด',i:[['in','ใหญ่ · เดือน ปี ประเทศ เมือง'],['on','กลาง · วัน วันที่ พื้นผิว'],['at','เล็กสุด · เวลา จุด สถานที่เฉพาะ']],c:'กล่องใหญ่สุดคือ in กล่องเล็กสุดคือ at ให้เทียบขนาดของเวลาหรือสถานที่ในโจทย์'},
+ {k:'grid',t:'ตัวอย่างเทียบกัน',h:['','เวลา','สถานที่'],r:[['in','in May, in 2024','in Bangkok, in the box'],['on','on Monday, on 5 May','on the wall, on the 3rd floor'],['at','at 9:30, at night','at the airport, at the door']],c:'ข้อยกเว้นที่ออกบ่อย: at night, at the weekend, on Monday morning'}],
+adf:[
+ {k:'scale',t:'ความถี่เป็นเปอร์เซ็นต์',i:[['always',100],['usually',80],['often',70],['sometimes',50],['rarely / seldom',10],['never',0]],c:'อ่านเหตุผลในโจทย์ก่อน เช่น "เป็นมังสวิรัติ" แปลว่า never กินเนื้อ'},
+ {k:'flow',t:'วางตำแหน่งให้ถูก',s:[['หน้ากริยาแท้','I usually walk.'],['หลัง verb to be','He is never late.'],['หลังกริยาช่วย','I have never seen it.']],c:'adverb ความถี่อยู่หลัง is/am/are แต่อยู่หน้ากริยาทั่วไป'}],
+pos:[
+ {k:'tree',t:'ใส่ \'s หรือ \'',q:'คำนามลงท้ายด้วย s ไหม?',b:[['เอกพจน์ (Jenny)','Jenny\'s'],['พหูพจน์ลงท้าย s (players)','players\''],['พหูพจน์ไม่มี s (children)','children\'s'],['เจ้าของร่วม','John and Jan\'s']],c:'ถ้าลงท้าย s แล้วเป็นพหูพจน์ ให้เติมแค่ \' อย่างเดียว'},
+ {k:'grid',t:'ตาราง Pronoun',h:['ประธาน','กรรม','+ นาม','เดี่ยว'],r:[['I','me','my','mine'],['he','him','his','his'],['she','her','her','hers'],['they','them','their','theirs']],c:'ถ้ามีคำนามตามหลังใช้ช่อง "+ นาม" ถ้าจบประโยคเลยใช้ช่อง "เดี่ยว"'}],
+imp:[
+ {k:'grid',t:'4 แบบของประโยคคำสั่ง',h:['ต้องการ','สูตร','ตัวอย่าง'],r:[['สั่ง/ขอ','(Please) V1','Please wait.'],['ห้าม','Don\'t + V1','Don\'t touch.'],['ชวน','Let\'s + V1','Let\'s go.'],['+ adjective','Be + adj','Be careful.']],c:'ประโยคคำสั่งไม่มีประธาน และขึ้นต้นด้วยกริยารูปพื้นฐานเสมอ'},
+ {k:'cmp',t:'ถูก / ผิด ที่ข้อสอบหลอก',l:['✓ ถูก',['Don\'t forget …','Let\'s go …','Be quiet.']],r:['✗ ผิด',['No forget / Not forget','Let\'s to go / Let\'s going','Being quiet.']],c:'ถ้าช่องตามด้วย adjective ให้ใช้ Be ส่วนประโยคห้ามใช้ Don\'t เท่านั้น'}],
+qt:[
+ {k:'flow',t:'สร้าง Question Tag',s:[['1. ดูกริยาช่วย','You are tired'],['2. กลับบวก/ลบ','are → aren\'t'],['3. ใช้ pronoun','aren\'t you?']],c:'ประโยคหน้าบอกเล่า → tag ปฏิเสธ ประโยคหน้าปฏิเสธ → tag บอกเล่า'},
+ {k:'grid',t:'Tag พิเศษ',h:['ประโยค','Tag'],r:[['I am …','aren\'t I?'],['Let\'s …','shall we?'],['Nobody / Never …','บอกเล่า (did they?)'],['He works …','doesn\'t he?']],c:'never, nobody, hardly มีความหมายปฏิเสธในตัว จึงตามด้วย tag บอกเล่า'}],
+rc:[
+ {k:'tree',t:'เลือก who / which / where',q:'คำข้างหน้าเป็นอะไร?',b:[['คน','who'],['สิ่งของ / สัตว์','which / that'],['สถานที่','where'],['เวลา','when'],['ตามด้วยคำนาม (ของ…)','whose']],c:'ดูคำนามที่อยู่หน้าช่องว่าง แล้วเลือกคำเชื่อมให้ตรงชนิด'},
+ {k:'cmp',t:'ตามด้วยประโยค vs คำนาม',l:['+ ประโยค (S+V)',['because she was sick','although it rained','while I was driving']],r:['+ คำนาม',['because of the rain','despite the rain','during the movie']],c:'ดูว่าหลังช่องมีประธานกับกริยาไหม ถ้ามีใช้ฝั่งซ้าย ถ้าเป็นคำนามล้วนใช้ฝั่งขวา'}]
+};
+return {html:id=>{const a=D[id];if(!a)return'';return `<section><h2>🖼️ ภาพอธิบาย</h2>${a.map(g=>`<figure class="ig-fig"><figcaption class="ig-t">${E(g.t)}</figcaption>${R[g.k](g)}<p class="ig-cap">💬 ${E(g.c)}</p></figure>`).join('')}</section>`}};
+})();
 /* --- Grammar lessons (menu "แกรมม่า") --- */
 (function(){
 const K='exitexam.gram';const done=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return{}}};
@@ -2201,6 +2324,7 @@ function lesson(i){
    <header class="gLh"><span class="gE">${x.e}</span><div><small>บทที่ ${i+1} · ${E(x.lv)}</small><h1>${E(x.n)}</h1></div></header>
    <div class="gOne">🎯 ${E(x.one)}</div>
    ${x.v.length?`<section><h2>🎬 ดูคลิปครูดิว</h2>${x.v.map(vid).join('')}</section>`:`<section class="small muted">🎬 บทนี้ยังไม่มีคลิปของครูดิวที่ตรงเรื่อง <a href="https://www.youtube.com/results?search_query=${encodeURIComponent('ครูดิว '+x.n.split(' (')[0])}" target="_blank" rel="noopener">ค้นหาใน YouTube ↗</a></section>`}
+   ${typeof IGX!=='undefined'?IGX.html(x.id):''}
    <section><h2>🧮 สูตร</h2><div class="gF">${x.f.map(r=>`<div class="gFr"><span class="gFa">${E(r[0])}</span><span class="gFb">${E(r[1])}</span>${r[2]?`<span class="gFc">${E(r[2])}</span>`:''}</div>`).join('')}</div></section>
    <section><h2>👀 คำสังเกต</h2><div class="gK">${x.k.map(k=>`<span>${E(k)}</span>`).join('')}</div></section>
    <section><h2>📝 ตัวอย่าง</h2>${x.ex.map(e=>`<div class="gEx"><b>${E(e[0])}</b><span>${E(e[1])}</span></div>`).join('')}</section>
@@ -2278,6 +2402,54 @@ window.renderGram=list;
   document.body.appendChild(o);
   const end=()=>{if(o.classList.contains('out'))return;o.classList.add('out');setTimeout(()=>o.remove(),500)};
   o.onclick=end;setTimeout(end,red?500:1900);
+})();
+/* --- online users: count + who (needs Apps Script online_()) --- */
+(function(){
+  const url=(window.LEADERBOARD_URL||'').trim();if(!url)return;
+  let sid='';try{sid=sessionStorage.getItem('exitexam.sid')||'';if(!sid){sid=(Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,20);sessionStorage.setItem('exitexam.sid',sid)}}catch(e){sid='s'+Math.random().toString(36).slice(2,12)}
+  const me=sid.slice(-4);
+  const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const myName=()=>{try{return (JSON.parse(localStorage.getItem('exitexam.v1')||'{}').pref||{}).name||''}catch(e){return ''}};
+  const VIEWS=['exam','result','gram','rank','tips','hist','start','home'];
+  const ACT={exam:'✍️ กำลังสอบ',result:'📊 ดูผลสอบ',gram:'📘 เรียนแกรมม่า',rank:'🏆 ดูอันดับ',tips:'💡 อ่านเทคนิค',hist:'🗂️ ดูประวัติ',start:'⚙️ เลือกชุดข้อสอบ',home:'🏠 หน้าแรก'};
+  const act=()=>{for(const v of VIEWS){const el=document.getElementById(v);if(el&&!el.classList.contains('hide'))return v}return 'home'};
+  let users=[],count=0,fails=0;
+  // home pill
+  const pill=document.createElement('button');pill.type='button';pill.id='onl';pill.hidden=true;
+  pill.innerHTML='<i></i><span>ออนไลน์ตอนนี้ <b>-</b> คน</span><u>ดูว่าใคร ›</u>';
+  const putPill=()=>{const h=document.querySelector('#home .eyebrow');if(h&&!pill.isConnected)h.before(pill)};putPill();
+  // header chip (visible everywhere incl. exam)
+  const chip=document.createElement('button');chip.type='button';chip.id='onlH';chip.hidden=true;chip.setAttribute('aria-label','ดูคนที่ออนไลน์');chip.innerHTML='<i></i><b>-</b>';
+  const ref=document.getElementById('acBtn')||document.querySelector('header .gearBtn,#setBtn');if(ref)ref.before(chip);
+  const render=()=>{
+    pill.hidden=chip.hidden=false;
+    pill.querySelector('b').textContent=count.toLocaleString();chip.querySelector('b').textContent=count.toLocaleString();
+    const pn=document.getElementById('onlP');if(pn)fill(pn);
+  };
+  const fill=pn=>{
+    const exam=users.filter(u=>u.a==='exam').length;
+    pn.querySelector('.onlSum').innerHTML=`<b>${count}</b> คนออนไลน์ · กำลังสอบ <b>${exam}</b> คน`;
+    pn.querySelector('.onlList').innerHTML=users.length?users.map(u=>`<li class="${u.s===me?'me':''}"><span class="onlAv">${E((u.n||'?').trim().charAt(0).toUpperCase()||'?')}</span><span class="onlN">${u.n?E(u.n):'<i>ผู้เยี่ยมชม #'+E(u.s)+'</i>'}${u.s===me?' <em>(คุณ)</em>':''}</span><span class="onlA ${u.a==='exam'?'ex':''}">${ACT[u.a]||ACT.home}</span></li>`).join(''):'<li class="onlEmpty">ยังไม่มีข้อมูล</li>';
+  };
+  const open=()=>{
+    let pn=document.getElementById('onlP');if(pn){pn.remove();return}
+    pn=document.createElement('div');pn.id='onlP';pn.setAttribute('role','dialog');
+    pn.innerHTML='<div class="onlBox"><div class="onlHd"><b>🟢 ใครออนไลน์อยู่บ้าง</b><button type="button" class="onlX" aria-label="ปิด">✕</button></div><div class="onlSum"></div><ul class="onlList"></ul><p class="onlNote">อัปเดตทุก 45 วินาที · ชื่อที่เห็นคือชื่อที่ตั้งไว้ตอนทำข้อสอบ</p></div>';
+    document.body.appendChild(pn);fill(pn);ping();
+    pn.onclick=e=>{if(e.target===pn||e.target.closest('.onlX'))pn.remove()};
+  };
+  pill.onclick=open;chip.onclick=open;
+  addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.getElementById('onlP');if(p)p.remove()}});
+  const ping=async()=>{
+    if(document.hidden)return;
+    try{const r=await fetch(url+'?online=1&sid='+sid+'&name='+encodeURIComponent(myName())+'&act='+act()+'&_='+Date.now());const d=await r.json();
+      if(d&&d.ok&&typeof d.online==='number'){fails=0;count=Math.max(1,d.online);users=Array.isArray(d.users)?d.users:[];putPill();render()}
+      else if(++fails>2){pill.hidden=chip.hidden=true}}catch(e){if(++fails>2){pill.hidden=chip.hidden=true}}
+  };
+  ping();setInterval(ping,45000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()});
+  // re-ping soon after switching view so activity updates
+  let lastAct=act();setInterval(()=>{const a=act();if(a!==lastAct){lastAct=a;ping()}},2000);
 })();
 </script>
 </body>
