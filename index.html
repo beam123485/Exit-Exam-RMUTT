@@ -759,6 +759,9 @@ header.top .tab.isNew::after{content:"ใหม่";display:inline-block;margin-
 .onlN small{display:block;font-size:11.5px;font-weight:400;color:var(--mute);margin-top:1px}
 .onlList li.off{opacity:.78}.onlList li.off .onlAv{background:var(--line);color:var(--mute)}
 .onlList .onlSec{background:none;border:0;padding:10px 4px 2px;font-size:13px;font-weight:700;color:var(--mute)}
+.onlN .onlBar{display:block;height:5px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden;max-width:180px}.onlN .onlBar i{display:block;height:100%;background:#22c55e;border-radius:9px}
+.onlA b{font-variant-numeric:tabular-nums}
+.onlN small{white-space:normal;line-height:1.35}
 .ig-fig{margin:0 0 14px;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
 .ig-t{font-weight:800;margin-bottom:10px}.ig-cap{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--ink);opacity:.9;padding:8px 10px;border-radius:10px;background:color-mix(in oklab,var(--gc) 10%,transparent)}
 /* timeline */
@@ -2416,6 +2419,7 @@ window.renderGram=list;
   const me=sid.slice(-4);
   const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const myUid=()=>{try{return (JSON.parse(localStorage.getItem('exitexam.v1')||'{}').pref||{}).uid||''}catch(e){return ''}};
+  const prog=()=>{try{const c=(JSON.parse(localStorage.getItem('exitexam.v1')||'{}')).cur;if(!c||!c.items)return null;const tot=c.items.length,done=Object.keys(c.ans||{}).length;return {p:done+'/'+tot,ti:String(c.title||'').slice(0,40),m:c.start?Math.max(0,Math.floor((Date.now()-c.start)/60000)):0}}catch(e){return null}};
   const myName=()=>{try{return (JSON.parse(localStorage.getItem('exitexam.v1')||'{}').pref||{}).name||''}catch(e){return ''}};
   const VIEWS=['exam','result','gram','rank','tips','hist','start','home'];
   const ACT={exam:'✍️ กำลังสอบ',result:'📊 ดูผลสอบ',gram:'📘 เรียนแกรมม่า',rank:'🏆 ดูอันดับ',tips:'💡 อ่านเทคนิค',hist:'🗂️ ดูประวัติ',start:'⚙️ เลือกชุดข้อสอบ',home:'🏠 หน้าแรก'};
@@ -2438,7 +2442,8 @@ window.renderGram=list;
     const exam=users.filter(u=>u.a==='exam').length;
     pn.querySelector('.onlSum').innerHTML=`<b>${count}</b> คนออนไลน์ · กำลังสอบ <b>${exam}</b> คน`;
     const ago=sec=>{sec=Math.max(0,sec|0);if(sec<90)return 'เมื่อสักครู่';const m=Math.round(sec/60);if(m<60)return m+' นาทีที่แล้ว';const h=Math.floor(m/60);if(h<24)return h+' ชม.'+(m%60&&h<3?' '+(m%60)+' นาที':'')+'ที่แล้ว';return 'เมื่อวาน'};
-    const row=(u,live)=>`<li class="${u.s===me?'me':''}${live?'':' off'}"><span class="onlAv">${E((u.n||'?').trim().charAt(0).toUpperCase()||'?')}</span><span class="onlN">${u.n?E(u.n):'<i>ผู้เยี่ยมชม #'+E(u.s)+'</i>'}${u.s===me?' <em>(คุณ)</em>':''}<small>${live?'🟢 ออนไลน์อยู่ตอนนี้':'ล่าสุดอยู่ที่: '+(ACT[u.a]||ACT.home)}</small></span>${live?`<span class="onlA ${u.a==='exam'?'ex':''}">${ACT[u.a]||ACT.home}</span>`:`<span class="onlA">⚪ ${ago(u.ago)}</span>`}</li>`;
+    const bar=p=>{const [a,b]=p.split('/').map(Number);const pc=b?Math.min(100,Math.round(a/b*100)):0;return `<span class="onlBar"><i style="width:${pc}%"></i></span>`};
+    const row=(u,live)=>`<li class="${u.s===me?'me':''}${live?'':' off'}"><span class="onlAv">${E((u.n||'?').trim().charAt(0).toUpperCase()||'?')}</span><span class="onlN">${u.n?E(u.n):'<i>ผู้เยี่ยมชม #'+E(u.s)+'</i>'}${u.s===me?' <em>(คุณ)</em>':''}<small>${live?(u.a==='exam'&&u.p?'📝 '+E(u.ti||'ข้อสอบ')+(u.m?' · '+u.m+' นาที':''):'🟢 ออนไลน์อยู่ตอนนี้'):'ล่าสุดอยู่ที่: '+(ACT[u.a]||ACT.home)+(u.a==='exam'&&u.p?' (ทำไป '+E(u.p)+' ข้อ)':'')}</small>${live&&u.a==='exam'&&u.p?bar(u.p):''}</span>${live?`<span class="onlA ${u.a==='exam'?'ex':''}">${u.a==='exam'&&u.p?'✍️ <b>'+E(u.p)+'</b> ข้อ':(ACT[u.a]||ACT.home)}</span>`:`<span class="onlA">⚪ ${ago(u.ago)}</span>`}</li>`;
     pn.querySelector('.onlList').innerHTML=(users.length?users.map(u=>row(u,1)).join(''):'<li class="onlEmpty">ยังไม่มีข้อมูล</li>')+(recent.length?`<li class="onlSec">🕘 ออนไลน์ล่าสุด (24 ชม.) · ${recent.length} คน</li>`+recent.map(u=>row(u,0)).join(''):'');
   };
   const open=()=>{
@@ -2452,7 +2457,7 @@ window.renderGram=list;
   addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.getElementById('onlP');if(p)p.remove()}});
   const ping=async()=>{
     if(document.hidden)return;
-    try{const r=await fetch(url+'?online=1&cid='+sid+'&u='+encodeURIComponent(myUid())+'&name='+encodeURIComponent(myName())+'&act='+act()+'&_='+Date.now());const d=await r.json();
+    try{const r=await fetch(url+'?online=1&cid='+sid+'&u='+encodeURIComponent(myUid())+'&name='+encodeURIComponent(myName())+'&act='+act()+(act()==='exam'&&prog()?'&p='+encodeURIComponent(prog().p)+'&ti='+encodeURIComponent(prog().ti)+'&m='+prog().m:'')+'&_='+Date.now());const d=await r.json();
       if(d&&d.ok&&typeof d.online==='number'){fails=0;okOnce=true;count=Math.max(1,d.online);users=Array.isArray(d.users)?d.users:[];recent=Array.isArray(d.recent)?d.recent:[];putPill();render()}
       else{lastErr=d&&d.rows?'สคริปต์ยังเป็นเวอร์ชันเก่า':'เซิร์ฟเวอร์ตอบไม่ถูกต้อง';++fails;if(!okOnce)pill.hidden=chip.hidden=true}}catch(e){lastErr='เชื่อมต่อไม่ได้';++fails;if(!okOnce)pill.hidden=chip.hidden=true}
     const pn=document.getElementById('onlP');if(pn)fill(pn);
@@ -2460,7 +2465,7 @@ window.renderGram=list;
   ping();setInterval(ping,45000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()});
   // re-ping soon after switching view so activity updates
-  let lastAct=act();setInterval(()=>{const a=act();if(a!==lastAct){lastAct=a;ping()}},2000);
+  let lastAct=act(),lastP='',lastPing=0;const _p=ping;setInterval(()=>{const a=act(),pp=a==='exam'&&prog()?prog().p:'';if(a!==lastAct||(pp!==lastP&&Date.now()-lastPing>15000)){lastAct=a;lastP=pp;lastPing=Date.now();ping()}},2000);
 })();
 </script>
 </body>
