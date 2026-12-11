@@ -681,6 +681,17 @@ mark{background:color-mix(in srgb,#f59e0b 35%,transparent);color:inherit;border-
 .why .exL.no{background:var(--red)}
 .why .exA{font-style:normal;font-weight:800;color:var(--blue);margin:0 2px}
 details.oth .exTr{font-size:13px}
+
+:root[data-accent=orange]{--bg:light-dark(#fff8f0,#000);--paper:light-dark(#fff,#111111);--ink:light-dark(#1a1006,#ffffff);--mute:light-dark(#6b5a48,#a6a6a6);--line:light-dark(#f1dfc8,#262626);--blue:light-dark(#d96f00,#ff9000);--blueBg:light-dark(#fff1de,#2a1a05);--g1:#ff9000;--g2:#ff6a00;--g3:#e65c00;--pink:#ffb347;--teal:#ffcc00;--a1:#ff9000;--a2:#ffb000;--a3:#ff6a00}
+:root[data-accent=orange] .btn.pri{color:#000;font-weight:800;background:#ff9000;box-shadow:none;border-radius:6px}
+:root[data-accent=orange] .btn.pri:hover{background:#ffa31a}
+:root[data-accent=orange] .btn{border-radius:6px}
+:root[data-accent=orange] header.top{background:color-mix(in oklab,#000 92%,transparent);border-bottom:1px solid #1f1f1f}
+:root[data-accent=orange] .tab.on{background:#ff9000;color:#000}
+:root[data-accent=orange] .opt.sel,:root[data-accent=orange] .opt:focus-visible{border-color:#ff9000}
+.acCard{position:relative}.acNew{position:absolute;top:8px;right:8px;font-style:normal;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;background:#ff9000;color:#000}
+.acPromo{margin:0 auto 12px;padding:8px 14px;border-radius:999px;background:color-mix(in oklab,#ff9000 18%,var(--paper));border:1px solid #ff9000;display:inline-block}
+#acPick .acKeep{margin-top:14px}
 #gram .gHead h1{margin:6px 0 2px;font-size:26px}
 .gBar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0}.gBar i{display:block;height:100%;background:linear-gradient(90deg,var(--a1),var(--a2));border-radius:99px}
 .gGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
@@ -723,6 +734,94 @@ header.top .tab.isNew::after{content:"ใหม่";display:inline-block;margin-
 @keyframes gIn{from{opacity:0;transform:translateY(-6px)}}
 #gBan{display:flex;align-items:center;gap:12px;width:min(520px,100%);margin:14px auto 0;padding:12px 14px;border-radius:18px;border:1.5px solid color-mix(in oklab,var(--blue) 45%,var(--line));background:linear-gradient(135deg,color-mix(in oklab,var(--a1) 16%,var(--paper)),var(--paper));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 #gBan .gBe{font-size:28px}#gBan span:nth-child(2){flex:1;display:flex;flex-direction:column}#gBan small{color:var(--mute)}#gBan .gBg{font-weight:700;color:var(--blue);white-space:nowrap}
+.ihMini{display:inline-flex}.ihMini svg{display:block}
+header .brand > i{display:none}
+.hubT{color:var(--a1);margin-left:2px}
+#intro{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);overflow:hidden;transition:opacity .45s,transform .45s}
+#intro.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#intro .iaBox{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px}
+#intro .iaWord{display:flex;gap:10px;font:900 clamp(40px,12vw,76px)/1 Anuphan,system-ui,sans-serif;letter-spacing:.02em}
+#intro .iaWord b{display:inline-block;opacity:0;animation:iaIn .5s cubic-bezier(.2,1.4,.3,1) forwards;animation-delay:calc(.45s + var(--i)*.07s)}
+#intro .ihW1{color:var(--ink)}#intro .ihW2 b{color:var(--a1);text-shadow:0 0 24px color-mix(in oklab,var(--a1) 70%,transparent);animation-delay:calc(.8s + var(--i)*.07s)}
+#intro .iaMark{animation:iaMark .7s cubic-bezier(.2,1.5,.3,1) both}
+#intro .iaBar{width:min(260px,60vw);height:5px;border-radius:9px;background:color-mix(in oklab,var(--ink) 12%,transparent);overflow:hidden}
+#intro .iaBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));animation:iaBar 1.4s 1s cubic-bezier(.6,0,.2,1) forwards}
+#intro .iaTag{color:var(--mute);opacity:0;animation:iaFade .5s 1.5s forwards}
+#intro .iaSkip{position:absolute;bottom:22px;font-size:13px;color:var(--mute);opacity:.6}
+#intro .iaFx{position:absolute;inset:0;pointer-events:none}
+@keyframes iaIn{from{opacity:0;transform:translateY(40px) scale(.6)}to{opacity:1;transform:none}}
+@keyframes iaMark{from{opacity:0;transform:scale(.2) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes iaBar{to{width:100%}}@keyframes iaFade{to{opacity:1}}
+/* ORANGE: ignite — slam + shake + flash */
+#intro.ia-orange{background:#000}
+#intro.ia-orange .iaMark{animation:iaSlam .55s cubic-bezier(.3,1.6,.4,1) both}
+#intro.ia-orange .iaBox{animation:iaShake .35s .55s both}
+#intro.ia-orange .iaFx{background:radial-gradient(circle at 50% 50%,rgba(255,144,0,.55),transparent 55%);opacity:0;animation:iaFlash .9s .5s both}
+#intro.ia-orange .iaFx::before{content:"";position:absolute;top:50%;left:-60%;width:60%;height:4px;background:linear-gradient(90deg,transparent,#ff9000,transparent);animation:iaStreak .7s .2s both}
+#intro.ia-orange .ihW2 b{animation-name:iaFlick}
+@keyframes iaSlam{0%{opacity:0;transform:scale(3)}70%{opacity:1;transform:scale(.9)}100%{transform:none}}
+@keyframes iaShake{0%,100%{transform:none}20%{transform:translate(-6px,2px)}40%{transform:translate(6px,-2px)}60%{transform:translate(-4px,1px)}80%{transform:translate(3px,0)}}
+@keyframes iaFlash{0%{opacity:0}20%{opacity:1}100%{opacity:.25}}
+@keyframes iaStreak{to{left:110%}}
+@keyframes iaFlick{0%{opacity:0}30%{opacity:1}40%{opacity:.2}55%{opacity:1}65%{opacity:.4}100%{opacity:1;transform:none}}
+/* GREEN: scan + glitch */
+#intro.ia-green .iaFx{background:linear-gradient(180deg,transparent 0,color-mix(in oklab,var(--a1) 40%,transparent) 50%,transparent 100%) no-repeat;background-size:100% 120px;animation:iaScan 1.6s linear both}
+#intro.ia-green .iaWord b{animation-name:iaGlitch}
+@keyframes iaScan{from{background-position:0 -120px}to{background-position:0 110vh}}
+@keyframes iaGlitch{0%{opacity:0;transform:translateX(-12px) skewX(20deg);filter:hue-rotate(90deg)}40%{opacity:1;transform:translateX(8px) skewX(-10deg)}70%{transform:translateX(-3px)}100%{opacity:1;transform:none;filter:none}}
+/* RED: heartbeat */
+#intro.ia-red .iaMark{animation:iaBeat 1.2s .1s both}
+#intro.ia-red .iaFx{background:radial-gradient(circle,color-mix(in oklab,var(--a1) 45%,transparent),transparent 45%);animation:iaPulse 1.2s .1s both}
+@keyframes iaBeat{0%{opacity:0;transform:scale(.4)}20%{opacity:1;transform:scale(1.15)}35%{transform:scale(.95)}50%{transform:scale(1.12)}70%,100%{transform:none}}
+@keyframes iaPulse{0%{opacity:0;transform:scale(.4)}25%{opacity:1}100%{opacity:0;transform:scale(1.8)}}
+/* CYAN: ripple wave */
+#intro.ia-cyan .iaFx::before,#intro.ia-cyan .iaFx::after{content:"";position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border-radius:50%;border:2px solid var(--a1);animation:iaRip 1.6s .2s ease-out both}
+#intro.ia-cyan .iaFx::after{animation-delay:.6s}
+#intro.ia-cyan .iaWord b{animation-name:iaRise}
+@keyframes iaRip{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(18)}}
+@keyframes iaRise{from{opacity:0;transform:translateY(30px)}60%{transform:translateY(-6px)}to{opacity:1;transform:none}}
+/* INDIGO: aurora sweep */
+#intro.ia-indigo .iaFx{background:conic-gradient(from 0deg at 50% 50%,transparent,color-mix(in oklab,var(--a1) 35%,transparent),transparent 30%,color-mix(in oklab,var(--a2) 30%,transparent),transparent 60%);animation:iaSpin 2.4s linear both;opacity:.9}
+@keyframes iaSpin{from{transform:rotate(0) scale(1.6);opacity:0}30%{opacity:.9}to{transform:rotate(200deg) scale(1.6);opacity:.5}}
+@media (prefers-reduced-motion:reduce){#intro *{animation-duration:.01s!important;animation-delay:0s!important}}
+/* stronger orange UI */
+:root[data-accent=orange] .card,:root[data-accent=orange] .gCard,:root[data-accent=orange] .gL,:root[data-accent=orange] .opt{border-radius:8px}
+:root[data-accent=orange] .spT{letter-spacing:-.01em}
+:root[data-accent=orange] h2{letter-spacing:.01em}
+
+/* ---- minimal flat intro (overrides all theme variants) ---- */
+#intro.ia-min{background:var(--bg)}
+#intro.ia-min .iaFx{display:none}
+#intro.ia-min .iaBox{animation:none}
+#intro.ia-min .iaMark{animation:iaMinPop .45s cubic-bezier(.2,.8,.2,1) both}
+#intro.ia-min .iaWord{gap:.28em;font-weight:800}
+#intro.ia-min .iaWord b{animation:iaMinUp .4s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.3s + var(--i)*.045s)}
+#intro.ia-min .ihW2 b{color:var(--a1);text-shadow:none;animation-name:iaMinUp;animation-delay:calc(.5s + var(--i)*.045s)}
+#intro.ia-min .iaBar{height:3px;width:min(200px,50vw);background:color-mix(in oklab,var(--ink) 10%,transparent)}
+#intro.ia-min .iaBar i{background:var(--a1);animation:iaBar 1s .7s cubic-bezier(.6,0,.2,1) forwards}
+#intro.ia-min .iaTag{animation:iaFade .4s 1s forwards}
+@keyframes iaMinPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes iaMinUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+:root[data-accent=orange] .hubT{text-shadow:none}
+:root[data-accent=orange] .btn.pri{background:#ff9000!important;background-image:none!important}
+
+/* ---- wordmark: Exit Exam hub (text only) ---- */
+.wmHub{font-style:normal;font-weight:400;color:var(--a1);position:relative}
+.wmHub::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:.09em;min-height:2px;background:var(--a1);border-radius:2px}
+header .brand .ihMini{display:none}
+#intro .iaWord.wm{gap:.3em;font-weight:800;letter-spacing:-.02em;font-size:clamp(34px,10vw,64px)}
+#intro .iaWord.wm{flex-wrap:nowrap;white-space:nowrap}#intro .iaWord.wm>span{display:inline-flex;white-space:nowrap}
+#intro .iaWord.wm .ihW2{position:relative;font-weight:400}
+#intro .iaWord.wm .ihW2 b{font-weight:400}
+#intro .wmLine{position:absolute;left:0;bottom:-.14em;height:.08em;min-height:3px;width:0;background:var(--a1);border-radius:2px;animation:wmL .45s .85s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes wmL{to{width:100%}}
+#intro.ia-min .iaBar{display:none}
+#splash .spT .wmHub{font-weight:400}
+#intro .iaWord.wm{display:block;text-align:center;letter-spacing:0;white-space:nowrap}
+#intro .iaWord.wm>span{display:inline;white-space:nowrap}
+#intro .iaWord.wm .ihW2{display:inline-block;margin-left:.25em}
+#intro .iaWord.wm b{display:inline-block;width:auto;min-width:0}
+#intro .iaWord.wm{width:max-content;max-width:96vw}
 </style>
 <script src="config.js"></script>
 <script src="bank.js"></script>
@@ -1363,27 +1462,30 @@ addEventListener('scroll',()=>{if(!spT)spT=requestAnimationFrame(spUp)},{passive
 /* --- accent colour picker (shown after Get started, first visit; also in settings via #acBtn) --- */
 {
   const KEY='exitexam.accent';
-  const OPTS=[['indigo','สีเดิม','#6366f1','#a23fe0','#0b0d18'],['green','ดำเขียว','#22c55e','#65a30d','#050a07'],['red','ดำแดง','#ef4444','#be123c','#0b0505'],['cyan','ดำฟ้า','#38bdf8','#2563eb','#05090d']];
+  const OPTS=[['indigo','สีเดิม','#6366f1','#a23fe0','#0b0d18'],['green','ดำเขียว','#22c55e','#65a30d','#050a07'],['red','ดำแดง','#ef4444','#be123c','#0b0505'],['cyan','ดำฟ้า','#38bdf8','#2563eb','#05090d'],['orange','ดำส้ม 🔥','#ff9000','#ff6a00','#000000']];const NEWA='orange';
   const get=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
   const apply=a=>{if(a&&a!=='indigo')document.documentElement.dataset.accent=a;else document.documentElement.removeAttribute('data-accent');
-    const m=document.querySelector('meta[name=theme-color]');if(m)m.content={green:'#16a34a',red:'#dc2626',cyan:'#0284c7'}[a]||'#4f46e5';};
+    const m=document.querySelector('meta[name=theme-color]');if(m)m.content={green:'#16a34a',red:'#dc2626',cyan:'#0284c7',orange:'#000000'}[a]||'#4f46e5';};
   window.__applyAccent=apply;
-  const open=()=>{
-    if(document.getElementById('acPick'))return;
+  const open=(promo)=>{
+    if(document.getElementById('acPick'))return;try{localStorage.setItem('exitexam.acNew','1')}catch(e){}
     const cur=get()||'indigo';
     const o=document.createElement('div');o.id='acPick';
-    o.innerHTML='<div class="box"><h2>เลือกสีธีมของคุณ</h2><p>เปลี่ยนได้ภายหลังจากปุ่ม 🎨 ที่มุมจอ</p><div class="grid">'+OPTS.map(x=>`<button type="button" class="acCard${x[0]===cur?' on':''}" data-a="${x[0]}" style="--sw:${x[2]};--sw2:${x[3]};--bgs:${x[4]}"><span class="sw"></span><b>${x[1]}</b></button>`).join('')+'</div></div>';
+    o.innerHTML='<div class="box">'+(promo?'<div class="acPromo">✨ มีธีมใหม่ <b>ดำส้ม 🔥</b> ลองดูไหม?</div>':'')+'<h2>'+(promo?'เลือกสีธีมใหม่ได้เลย':'เลือกสีธีมของคุณ')+'</h2><p>เปลี่ยนได้ภายหลังจากปุ่ม 🎨 ที่มุมจอ</p><div class="grid">'+OPTS.map(x=>`<button type="button" class="acCard${x[0]===cur?' on':''}" data-a="${x[0]}" style="--sw:${x[2]};--sw2:${x[3]};--bgs:${x[4]}"><span class="sw"></span><b>${x[1]}</b>${x[0]===NEWA?'<i class="acNew">ใหม่</i>':''}</button>`).join('')+'</div></div>';
     document.body.appendChild(o);
     o.querySelectorAll('.acCard').forEach(b=>{
       b.onmouseenter=()=>apply(b.dataset.a);b.onfocus=b.onmouseenter;
       b.onclick=()=>{const a=b.dataset.a;apply(a);try{localStorage.setItem(KEY,a)}catch(e){}o.remove();window.dispatchEvent(new Event('themechange'))};
     });
     o.addEventListener('click',e=>{if(e.target===o){apply(get()||'indigo');if(!get()){try{localStorage.setItem(KEY,'indigo')}catch(e){}}o.remove()}});
+    if(promo){const k=document.createElement('button');k.type='button';k.className='btn ghost acKeep';k.textContent='ใช้ธีมเดิมต่อ';k.onclick=()=>{apply(get()||'indigo');o.remove()};o.querySelector('.box').appendChild(k)}
   };
   const nav=document.querySelector('header .gearBtn,#setBtn');
   if(nav&&!document.getElementById('acBtn')){const b=document.createElement('button');b.id='acBtn';b.type='button';b.className=nav.className;b.setAttribute('aria-label','เลือกสีธีม');b.textContent='🎨';b.onclick=open;nav.before(b)}
   apply(get());
   window.__acOpen=()=>{if(!get())open()};
+  const seenNew=()=>{try{return localStorage.getItem('exitexam.acNew')==='1'}catch(e){return true}};
+  if(get()&&get()!==NEWA&&!seenNew()){const tryP=()=>{if(seenNew())return;const busy=document.getElementById('splash')||document.getElementById('gate')||document.getElementById('gTip')||document.getElementById('acPick');const h=document.getElementById('home');if(busy||!h||h.classList.contains('hide')){setTimeout(tryP,800);return}open(true)};setTimeout(tryP,1500)}
   if(!get()&&!document.getElementById('spGo'))open();
 }
 
@@ -2151,6 +2253,31 @@ window.renderGram=list;
     t.querySelector('#gTipNo').onclick=()=>{setSeen()};
   };
   setTimeout(tip,900);
+})();
+/* --- brand (ExitHub on orange) + intro animation for every theme --- */
+(function(){
+  const A=()=>document.documentElement.dataset.accent||'indigo';
+  const isHub=()=>A()==='orange';
+  let gid=0;const mark=(s=64)=>{const id='ihg'+(++gid);return `<svg class="ihMark" viewBox="0 0 64 64" width="${s}" height="${s}" aria-hidden="true"><path d="M32 3 57 17v30L32 61 7 47V17z" style="fill:var(--a1)"/><path d="M20 33l8 8 17-18" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+  const word=()=>isHub()?'<span class="ihW1">EXIT</span><span class="ihW2">HUB</span>':'<span class="ihW1">EXIT</span><span class="ihW2">EXAM</span>';
+  const letters=t=>[...t].map((c,i)=>`<b style="--i:${i}">${c===' '?'&nbsp;':c}</b>`).join('');
+  const brand=()=>{
+    const b=document.querySelector('header .brand span');if(b)b.innerHTML='Exit Exam <em class="wmHub">hub</em>';
+    document.title='Exit Exam hub — ซ้อมสอบ Exit Exam RMUTT';
+    const t=document.querySelector('#splash .spT');if(t)t.innerHTML='Exit Exam <em class="wmHub">hub</em>';
+  };
+  brand();addEventListener('themechange',brand);
+  new MutationObserver(brand).observe(document.documentElement,{attributes:true,attributeFilter:['data-accent']});
+  // intro: once per tab session
+  let seen=false;try{seen=sessionStorage.getItem('exitexam.intro')==='1'}catch(e){}
+  if(seen)return;try{sessionStorage.setItem('exitexam.intro','1')}catch(e){}
+  const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const w1=isHub()?'EXIT':'EXIT',w2=isHub()?'HUB':'EXAM';
+  const o=document.createElement('div');o.id='intro';o.className='ia-min ia-'+A();
+  o.innerHTML=`<div class="iaFx"></div><div class="iaBox"><div class="iaWord wm"><span class="ihW1">${letters('Exit Exam')}</span><span class="ihW2">${letters('hub')}<i class="wmLine"></i></span></div><div class="iaBar"><i></i></div><div class="iaTag">ซ้อมสอบ Exit Exam สไตล์สอบจริง</div></div><div class="iaSkip">แตะเพื่อข้าม</div>`;
+  document.body.appendChild(o);
+  const end=()=>{if(o.classList.contains('out'))return;o.classList.add('out');setTimeout(()=>o.remove(),500)};
+  o.onclick=end;setTimeout(end,red?500:1900);
 })();
 </script>
 </body>
