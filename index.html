@@ -755,6 +755,10 @@ header.top .tab.isNew::after{content:"ใหม่";display:inline-block;margin-
 @media(max-width:440px){#onlH{padding:0 8px}}
 
 #onlH[hidden],#onl[hidden]{display:none!important}
+
+.onlN small{display:block;font-size:11.5px;font-weight:400;color:var(--mute);margin-top:1px}
+.onlList li.off{opacity:.78}.onlList li.off .onlAv{background:var(--line);color:var(--mute)}
+.onlList .onlSec{background:none;border:0;padding:10px 4px 2px;font-size:13px;font-weight:700;color:var(--mute)}
 .ig-fig{margin:0 0 14px;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
 .ig-t{font-weight:800;margin-bottom:10px}.ig-cap{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--ink);opacity:.9;padding:8px 10px;border-radius:10px;background:color-mix(in oklab,var(--gc) 10%,transparent)}
 /* timeline */
@@ -2411,11 +2415,12 @@ window.renderGram=list;
   let sid='';try{sid=sessionStorage.getItem('exitexam.sid')||'';if(!sid){sid=(Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,20);sessionStorage.setItem('exitexam.sid',sid)}}catch(e){sid='s'+Math.random().toString(36).slice(2,12)}
   const me=sid.slice(-4);
   const E=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const myUid=()=>{try{return (JSON.parse(localStorage.getItem('exitexam.v1')||'{}').pref||{}).uid||''}catch(e){return ''}};
   const myName=()=>{try{return (JSON.parse(localStorage.getItem('exitexam.v1')||'{}').pref||{}).name||''}catch(e){return ''}};
   const VIEWS=['exam','result','gram','rank','tips','hist','start','home'];
   const ACT={exam:'✍️ กำลังสอบ',result:'📊 ดูผลสอบ',gram:'📘 เรียนแกรมม่า',rank:'🏆 ดูอันดับ',tips:'💡 อ่านเทคนิค',hist:'🗂️ ดูประวัติ',start:'⚙️ เลือกชุดข้อสอบ',home:'🏠 หน้าแรก'};
   const act=()=>{for(const v of VIEWS){const el=document.getElementById(v);if(el&&!el.classList.contains('hide'))return v}return 'home'};
-  let users=[],count=0,fails=0,okOnce=false,lastErr='';
+  let users=[],recent=[],count=0,fails=0,okOnce=false,lastErr='';
   // home pill
   const pill=document.createElement('button');pill.type='button';pill.id='onl';pill.hidden=true;
   pill.innerHTML='<i></i><span>ออนไลน์ตอนนี้ <b>-</b> คน</span><u>ดูว่าใคร ›</u>';
@@ -2432,12 +2437,14 @@ window.renderGram=list;
     if(!okOnce){pn.querySelector('.onlSum').innerHTML='⏳ กำลังเชื่อมต่อระบบนับคนออนไลน์…';pn.querySelector('.onlList').innerHTML='<li class="onlEmpty">'+(fails>0?'ยังเชื่อมต่อไม่ได้ ('+E(lastErr)+') — ผู้ดูแลเว็บต้องอัปเดต Apps Script เป็นเวอร์ชันใหม่':'รอสักครู่…')+'</li>';return}
     const exam=users.filter(u=>u.a==='exam').length;
     pn.querySelector('.onlSum').innerHTML=`<b>${count}</b> คนออนไลน์ · กำลังสอบ <b>${exam}</b> คน`;
-    pn.querySelector('.onlList').innerHTML=users.length?users.map(u=>`<li class="${u.s===me?'me':''}"><span class="onlAv">${E((u.n||'?').trim().charAt(0).toUpperCase()||'?')}</span><span class="onlN">${u.n?E(u.n):'<i>ผู้เยี่ยมชม #'+E(u.s)+'</i>'}${u.s===me?' <em>(คุณ)</em>':''}</span><span class="onlA ${u.a==='exam'?'ex':''}">${ACT[u.a]||ACT.home}</span></li>`).join(''):'<li class="onlEmpty">ยังไม่มีข้อมูล</li>';
+    const ago=sec=>{sec=Math.max(0,sec|0);if(sec<90)return 'เมื่อสักครู่';const m=Math.round(sec/60);if(m<60)return m+' นาทีที่แล้ว';const h=Math.floor(m/60);if(h<24)return h+' ชม.'+(m%60&&h<3?' '+(m%60)+' นาที':'')+'ที่แล้ว';return 'เมื่อวาน'};
+    const row=(u,live)=>`<li class="${u.s===me?'me':''}${live?'':' off'}"><span class="onlAv">${E((u.n||'?').trim().charAt(0).toUpperCase()||'?')}</span><span class="onlN">${u.n?E(u.n):'<i>ผู้เยี่ยมชม #'+E(u.s)+'</i>'}${u.s===me?' <em>(คุณ)</em>':''}<small>${live?'🟢 ออนไลน์อยู่ตอนนี้':'ล่าสุดอยู่ที่: '+(ACT[u.a]||ACT.home)}</small></span>${live?`<span class="onlA ${u.a==='exam'?'ex':''}">${ACT[u.a]||ACT.home}</span>`:`<span class="onlA">⚪ ${ago(u.ago)}</span>`}</li>`;
+    pn.querySelector('.onlList').innerHTML=(users.length?users.map(u=>row(u,1)).join(''):'<li class="onlEmpty">ยังไม่มีข้อมูล</li>')+(recent.length?`<li class="onlSec">🕘 ออนไลน์ล่าสุด (24 ชม.) · ${recent.length} คน</li>`+recent.map(u=>row(u,0)).join(''):'');
   };
   const open=()=>{
     let pn=document.getElementById('onlP');if(pn){pn.remove();return}
     pn=document.createElement('div');pn.id='onlP';pn.setAttribute('role','dialog');
-    pn.innerHTML='<div class="onlBox"><div class="onlHd"><b>🟢 ใครออนไลน์อยู่บ้าง</b><button type="button" class="onlX" aria-label="ปิด">✕</button></div><div class="onlSum"></div><ul class="onlList"></ul><p class="onlNote">อัปเดตทุก 45 วินาที · ชื่อที่เห็นคือชื่อที่ตั้งไว้ตอนทำข้อสอบ</p></div>';
+    pn.innerHTML='<div class="onlBox"><div class="onlHd"><b>🟢 ใครออนไลน์อยู่บ้าง</b><button type="button" class="onlX" aria-label="ปิด">✕</button></div><div class="onlSum"></div><ul class="onlList"></ul><p class="onlNote">อัปเดตทุก 45 วินาที · ออนไลน์ = เปิดเว็บภายใน 2 นาทีล่าสุด</p></div>';
     document.body.appendChild(pn);fill(pn);ping();
     pn.onclick=e=>{if(e.target===pn||e.target.closest('.onlX'))pn.remove()};
   };
@@ -2445,8 +2452,8 @@ window.renderGram=list;
   addEventListener('keydown',e=>{if(e.key==='Escape'){const p=document.getElementById('onlP');if(p)p.remove()}});
   const ping=async()=>{
     if(document.hidden)return;
-    try{const r=await fetch(url+'?online=1&cid='+sid+'&name='+encodeURIComponent(myName())+'&act='+act()+'&_='+Date.now());const d=await r.json();
-      if(d&&d.ok&&typeof d.online==='number'){fails=0;okOnce=true;count=Math.max(1,d.online);users=Array.isArray(d.users)?d.users:[];putPill();render()}
+    try{const r=await fetch(url+'?online=1&cid='+sid+'&u='+encodeURIComponent(myUid())+'&name='+encodeURIComponent(myName())+'&act='+act()+'&_='+Date.now());const d=await r.json();
+      if(d&&d.ok&&typeof d.online==='number'){fails=0;okOnce=true;count=Math.max(1,d.online);users=Array.isArray(d.users)?d.users:[];recent=Array.isArray(d.recent)?d.recent:[];putPill();render()}
       else{lastErr=d&&d.rows?'สคริปต์ยังเป็นเวอร์ชันเก่า':'เซิร์ฟเวอร์ตอบไม่ถูกต้อง';++fails;if(!okOnce)pill.hidden=chip.hidden=true}}catch(e){lastErr='เชื่อมต่อไม่ได้';++fails;if(!okOnce)pill.hidden=chip.hidden=true}
     const pn=document.getElementById('onlP');if(pn)fill(pn);
   };
