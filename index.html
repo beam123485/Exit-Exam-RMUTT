@@ -753,6 +753,8 @@ header.top .tab.isNew::after{content:"ใหม่";display:inline-block;margin-
 .onlA{font-size:12.5px;color:var(--mute);white-space:nowrap}.onlA.ex{color:#22c55e;font-weight:700}
 .onlNote{font-size:12px;color:var(--mute);margin:10px 0 0}.onlEmpty{justify-content:center;color:var(--mute)}
 @media(max-width:440px){#onlH{padding:0 8px}}
+
+#onlH[hidden],#onl[hidden]{display:none!important}
 .ig-fig{margin:0 0 14px;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
 .ig-t{font-weight:800;margin-bottom:10px}.ig-cap{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--ink);opacity:.9;padding:8px 10px;border-radius:10px;background:color-mix(in oklab,var(--gc) 10%,transparent)}
 /* timeline */
@@ -2413,7 +2415,7 @@ window.renderGram=list;
   const VIEWS=['exam','result','gram','rank','tips','hist','start','home'];
   const ACT={exam:'✍️ กำลังสอบ',result:'📊 ดูผลสอบ',gram:'📘 เรียนแกรมม่า',rank:'🏆 ดูอันดับ',tips:'💡 อ่านเทคนิค',hist:'🗂️ ดูประวัติ',start:'⚙️ เลือกชุดข้อสอบ',home:'🏠 หน้าแรก'};
   const act=()=>{for(const v of VIEWS){const el=document.getElementById(v);if(el&&!el.classList.contains('hide'))return v}return 'home'};
-  let users=[],count=0,fails=0;
+  let users=[],count=0,fails=0,okOnce=false,lastErr='';
   // home pill
   const pill=document.createElement('button');pill.type='button';pill.id='onl';pill.hidden=true;
   pill.innerHTML='<i></i><span>ออนไลน์ตอนนี้ <b>-</b> คน</span><u>ดูว่าใคร ›</u>';
@@ -2427,6 +2429,7 @@ window.renderGram=list;
     const pn=document.getElementById('onlP');if(pn)fill(pn);
   };
   const fill=pn=>{
+    if(!okOnce){pn.querySelector('.onlSum').innerHTML='⏳ กำลังเชื่อมต่อระบบนับคนออนไลน์…';pn.querySelector('.onlList').innerHTML='<li class="onlEmpty">'+(fails>0?'ยังเชื่อมต่อไม่ได้ ('+E(lastErr)+') — ผู้ดูแลเว็บต้องอัปเดต Apps Script เป็นเวอร์ชันใหม่':'รอสักครู่…')+'</li>';return}
     const exam=users.filter(u=>u.a==='exam').length;
     pn.querySelector('.onlSum').innerHTML=`<b>${count}</b> คนออนไลน์ · กำลังสอบ <b>${exam}</b> คน`;
     pn.querySelector('.onlList').innerHTML=users.length?users.map(u=>`<li class="${u.s===me?'me':''}"><span class="onlAv">${E((u.n||'?').trim().charAt(0).toUpperCase()||'?')}</span><span class="onlN">${u.n?E(u.n):'<i>ผู้เยี่ยมชม #'+E(u.s)+'</i>'}${u.s===me?' <em>(คุณ)</em>':''}</span><span class="onlA ${u.a==='exam'?'ex':''}">${ACT[u.a]||ACT.home}</span></li>`).join(''):'<li class="onlEmpty">ยังไม่มีข้อมูล</li>';
@@ -2443,8 +2446,9 @@ window.renderGram=list;
   const ping=async()=>{
     if(document.hidden)return;
     try{const r=await fetch(url+'?online=1&sid='+sid+'&name='+encodeURIComponent(myName())+'&act='+act()+'&_='+Date.now());const d=await r.json();
-      if(d&&d.ok&&typeof d.online==='number'){fails=0;count=Math.max(1,d.online);users=Array.isArray(d.users)?d.users:[];putPill();render()}
-      else if(++fails>2){pill.hidden=chip.hidden=true}}catch(e){if(++fails>2){pill.hidden=chip.hidden=true}}
+      if(d&&d.ok&&typeof d.online==='number'){fails=0;okOnce=true;count=Math.max(1,d.online);users=Array.isArray(d.users)?d.users:[];putPill();render()}
+      else{lastErr=d&&d.rows?'สคริปต์ยังเป็นเวอร์ชันเก่า':'เซิร์ฟเวอร์ตอบไม่ถูกต้อง';++fails;if(!okOnce)pill.hidden=chip.hidden=true}}catch(e){lastErr='เชื่อมต่อไม่ได้';++fails;if(!okOnce)pill.hidden=chip.hidden=true}
+    const pn=document.getElementById('onlP');if(pn)fill(pn);
   };
   ping();setInterval(ping,45000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)ping()});
