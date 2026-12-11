@@ -714,6 +714,15 @@ header.top .tabs{display:flex;flex:1 1 auto;min-width:0;overflow-x:auto;scrollba
 header.top .tabs::-webkit-scrollbar{display:none}
 header.top .tabs .tab{flex:none;white-space:nowrap}
 @media(max-width:440px){header.top .tabs .tab{padding:10px 7px;font-size:14.5px}}
+header.top .tab.isNew{position:relative}
+header.top .tab.isNew::after{content:"ใหม่";display:inline-block;margin-left:4px;vertical-align:2px;font-size:10px;line-height:1;padding:3px 5px;border-radius:99px;background:#ef4444;color:#fff;font-weight:700;animation:gPulse 1.6s infinite}
+@keyframes gPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+#gTip{position:fixed;z-index:90;width:min(290px,calc(100vw - 20px));background:var(--paper);color:var(--ink);border:1.5px solid var(--blue);border-radius:16px;padding:12px 14px;box-shadow:0 16px 40px -12px rgba(0,0,0,.5);animation:gIn .35s cubic-bezier(.2,.8,.2,1)}
+#gTip::before{content:"";position:absolute;top:-8px;left:calc(var(--ax,50%) - 8px);width:14px;height:14px;background:var(--paper);border-left:1.5px solid var(--blue);border-top:1.5px solid var(--blue);transform:rotate(45deg)}
+#gTip p{margin:4px 0 10px;font-size:14px;color:var(--mute);line-height:1.5}#gTip div{display:flex;gap:8px}#gTip .btn{min-height:38px;padding:6px 14px}
+@keyframes gIn{from{opacity:0;transform:translateY(-6px)}}
+#gBan{display:flex;align-items:center;gap:12px;width:min(520px,100%);margin:14px auto 0;padding:12px 14px;border-radius:18px;border:1.5px solid color-mix(in oklab,var(--blue) 45%,var(--line));background:linear-gradient(135deg,color-mix(in oklab,var(--a1) 16%,var(--paper)),var(--paper));color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#gBan .gBe{font-size:28px}#gBan span:nth-child(2){flex:1;display:flex;flex-direction:column}#gBan small{color:var(--mute)}#gBan .gBg{font-weight:700;color:var(--blue);white-space:nowrap}
 </style>
 <script src="config.js"></script>
 <script src="bank.js"></script>
@@ -2113,6 +2122,35 @@ function lesson(i){
   const p=r.querySelector('#gPrac');if(p)p.onclick=()=>start({mode:'sec',sec:'G',n:10,gt:x.t,practice:true,title:'แกรมม่า: '+x.n});
 }
 window.renderGram=list;
+})();
+/* --- "new menu" pointer for แกรมม่า --- */
+(function(){
+  const SK='exitexam.gramSeen';const seen=()=>{try{return localStorage.getItem(SK)==='1'}catch(e){return true}};
+  const tab=document.querySelector('header [data-go="gram"]');if(!tab)return;
+  const setSeen=()=>{try{localStorage.setItem(SK,'1')}catch(e){}tab.classList.remove('isNew');const t=document.getElementById('gTip');if(t)t.remove()};
+  // home banner (always visible, small)
+  const cta=document.querySelector('#home .landCta');
+  if(cta&&!document.getElementById('gBan')){const b=document.createElement('button');b.id='gBan';b.type='button';
+    b.innerHTML='<span class="gBe">📘</span><span><b>ใหม่! ห้องเรียนแกรมม่า</b><small>18 บท · สูตรสั้น · คลิปครูดิว · ฝึกโจทย์จริงตามเรื่อง</small></span><span class="gBg">เข้าเรียน ›</span>';
+    b.onclick=()=>{setSeen();goView('gram')};cta.after(b)}
+  const orig=window.renderGram;window.renderGram=function(){setSeen();return orig.apply(this,arguments)};
+  if(seen())return;
+  tab.classList.add('isNew');
+  const tip=()=>{
+    if(seen()||document.getElementById('gTip'))return;
+    const busy=document.getElementById('splash')||document.getElementById('gate')||document.getElementById('acPick')||!document.querySelector('#dlg.hide')&&document.getElementById('dlg');
+    const home=document.getElementById('home');
+    if(busy||!home||home.classList.contains('hide')){setTimeout(tip,700);return}
+    tab.scrollIntoView({block:'nearest',inline:'center'});
+    const t=document.createElement('div');t.id='gTip';t.setAttribute('role','dialog');
+    t.innerHTML='<b>✨ เมนูใหม่: แกรมม่า</b><p>สรุปแกรมม่าทีละเรื่อง พร้อมคลิปครูดิว และปุ่มฝึกโจทย์จริงเฉพาะเรื่อง</p><div><button type="button" class="btn pri" id="gTipGo">ไปดูเลย</button><button type="button" class="btn ghost" id="gTipNo">ไว้ทีหลัง</button></div>';
+    document.body.appendChild(t);
+    const place=()=>{const r=tab.getBoundingClientRect();const w=t.offsetWidth;let x=r.left+r.width/2-w/2;x=Math.max(10,Math.min(x,innerWidth-w-10));t.style.left=x+'px';t.style.top=(r.bottom+10)+'px';t.style.setProperty('--ax',(r.left+r.width/2-x)+'px')};
+    place();addEventListener('resize',place);setTimeout(place,300);
+    t.querySelector('#gTipGo').onclick=()=>{setSeen();goView('gram')};
+    t.querySelector('#gTipNo').onclick=()=>{setSeen()};
+  };
+  setTimeout(tip,900);
 })();
 </script>
 </body>
